@@ -1,2 +1,26 @@
 # DZUKE-Revamp
-Revamp of a partner company, Dzuke Outdoor organization backpack drawer
+
+Revamp of a partner company, Dzuke Adventure — outdoor/travel gear organization.
+
+## Contents
+
+- [`strategy/dzuke-revamp-plan.html`](strategy/dzuke-revamp-plan.html) — full revamp strategy:
+  diagnosis, category repositioning, SKU and pricing changes, channel plays, B2B openings,
+  and a cost-sequenced roadmap.
+
+## Background
+
+| | |
+|---|---|
+| Product | The Dzuke Duffel — 45L hanging/compressing gear organizer, patent-pending shelf system |
+| SKUs | Mini $34.99 · Original $44.99 · Deluxe $54.99 |
+| Kickstarter | $9,956 from 177 backers vs. a $5,000 goal (199%), 20 Mar – 23 Apr 2018 |
+| Channels | [dzuke.com](https://dzuke.com/) (Shopify), Amazon |
+| Origin | A fishing trip in the High Uintas, Utah — nowhere to put gear but the tent floor |
+
+## Headline recommendation
+
+Stop selling a *travel organizer* and start selling **the camp dresser**. Packing cubes solve
+packing; DZUKE solves living out of a bag. The current framing drops the product onto a search
+page next to $25 commodity cube sets it can't win on price — and buries the hanging shelf
+system, which is the only genuinely defensible thing the company owns.
