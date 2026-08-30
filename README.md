@@ -7,15 +7,19 @@ Revamp of a partner company, Dzuke Adventure — outdoor/travel gear organizatio
 - [`strategy/dzuke-revamp-plan.html`](strategy/dzuke-revamp-plan.html) — full revamp strategy:
   diagnosis, category repositioning, SKU and pricing changes, channel plays, B2B openings,
   and a cost-sequenced roadmap.
+- [`site/index.html`](site/index.html) — working prototype of the revamped storefront, at
+  feature parity with dzuke.com: all four products with their real published specs, product
+  pages, comparison table, use-case module, story, FAQ, and a persistent cart with the
+  free-shipping threshold. Single self-contained file, no dependencies, no build step.
 
 ## Background
 
 | | |
 |---|---|
 | Product | The Dzuke Duffel — 45L hanging/compressing gear organizer, patent-pending shelf system |
-| SKUs | Mini $34.99 · Original $44.99 · Deluxe $54.99 |
+| SKUs | Mini $34.99 · Original $44.99 · Deluxe $54.99 · 3D-printed carabiner $1.99 |
 | Kickstarter | $9,956 from 177 backers vs. a $5,000 goal (199%), 20 Mar – 23 Apr 2018 |
-| Channels | [dzuke.com](https://dzuke.com/) (Shopify), Amazon |
+| Channels | [dzuke.com](https://dzuke.com/) (Shopify), Amazon, and a Sierra closeout at $24.99 |
 | Origin | A fishing trip in the High Uintas, Utah — nowhere to put gear but the tent floor |
 
 ## Headline recommendation

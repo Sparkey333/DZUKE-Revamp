@@ -1,0 +1,763 @@
+<title>DZUKE — Stop Digging</title>
+<style>
+  :root {
+    --ground:   #E9EBE6;
+    --surface:  #F4F5F1;
+    --sunk:     #DDE0D9;
+    --ink:      #141C18;
+    --slate:    #59635C;
+    --faint:    #8B958D;
+    --rule:     #C9CEC5;
+    --spruce:   #23483A;
+    --spruce-i: #FFFFFF;
+    --blaze:    #B8410F;
+    --blaze-i:  #FFFFFF;
+    --canvas:   #D6D9D1;
+    --shadow:   rgba(20,28,24,.10);
+
+    --f-display: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --f-body: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --f-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:#101613; --surface:#18211C; --sunk:#0A0F0C; --ink:#E4E8E3;
+      --slate:#9BA69E; --faint:#6E7A72; --rule:#2B3831;
+      --spruce:#7FB79C; --spruce-i:#0C130F; --blaze:#F0722F; --blaze-i:#140A05;
+      --canvas:#1E2823; --shadow:rgba(0,0,0,.45);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:#101613; --surface:#18211C; --sunk:#0A0F0C; --ink:#E4E8E3;
+    --slate:#9BA69E; --faint:#6E7A72; --rule:#2B3831;
+    --spruce:#7FB79C; --spruce-i:#0C130F; --blaze:#F0722F; --blaze-i:#140A05;
+    --canvas:#1E2823; --shadow:rgba(0,0,0,.45);
+  }
+
+  * { box-sizing:border-box; }
+  body { background:var(--ground); color:var(--ink); font-family:var(--f-body);
+    font-size:1.0625rem; line-height:1.6; margin:0; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:64rem; margin:0 auto; padding:0 1.5rem; }
+  h1,h2,h3,h4 { font-family:var(--f-display); letter-spacing:-.028em; text-wrap:balance; margin:0; }
+  a { color:inherit; }
+  button { font:inherit; cursor:pointer; }
+  :focus-visible { outline:2px solid var(--blaze); outline-offset:3px; border-radius:2px; }
+  .mono { font-family:var(--f-mono); }
+  .tnum { font-variant-numeric:tabular-nums; }
+
+  /* ---- prototype banner ---- */
+  .proto { background:var(--spruce); color:var(--spruce-i); font-family:var(--f-mono);
+    font-size:.68rem; letter-spacing:.06em; text-align:center; padding:.5rem 1.5rem; line-height:1.5; }
+
+  /* ---- nav ---- */
+  .nav { position:sticky; top:0; z-index:50; background:var(--ground);
+    border-bottom:1px solid var(--rule); }
+  .nav .wrap { display:flex; align-items:center; gap:1.5rem; height:3.75rem; }
+  .brand { font-family:var(--f-display); font-weight:800; font-size:1.3rem;
+    letter-spacing:.02em; text-decoration:none; margin-right:auto; }
+  .brand span { color:var(--blaze); }
+  .navlinks { display:flex; gap:1.25rem; }
+  .navlinks a { font-family:var(--f-mono); font-size:.7rem; letter-spacing:.1em;
+    text-transform:uppercase; text-decoration:none; color:var(--slate); padding:.4rem 0;
+    border-bottom:2px solid transparent; }
+  .navlinks a:hover { color:var(--ink); }
+  .navlinks a.on { color:var(--ink); border-bottom-color:var(--blaze); }
+  .cartbtn { background:var(--ink); color:var(--ground); border:0; border-radius:2px;
+    font-family:var(--f-mono); font-size:.68rem; letter-spacing:.08em; text-transform:uppercase;
+    padding:.5rem .75rem; }
+  .menu { display:none; background:none; border:1px solid var(--rule); border-radius:2px;
+    color:var(--ink); padding:.35rem .55rem; font-family:var(--f-mono); font-size:.7rem; }
+
+  /* ---- generic ---- */
+  .eyebrow { font-family:var(--f-mono); font-size:.68rem; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--blaze); margin:0 0 .9rem; }
+  .lede { font-size:1.15rem; line-height:1.55; color:var(--slate); max-width:52ch; }
+  .btn { display:inline-block; background:var(--blaze); color:var(--blaze-i); border:0;
+    border-radius:2px; font-family:var(--f-mono); font-size:.72rem; letter-spacing:.1em;
+    text-transform:uppercase; padding:.85rem 1.4rem; text-decoration:none; }
+  .btn.ghost { background:none; color:var(--ink); border:1px solid var(--rule); }
+  .btn[disabled] { opacity:.45; cursor:default; }
+  section { padding:4rem 0; border-top:1px solid var(--rule); }
+  section:first-of-type { border-top:0; }
+  .view { display:none; }
+  .view.on { display:block; }
+
+  /* ---- hero ---- */
+  .hero { display:grid; grid-template-columns:1fr 20rem; gap:3rem; align-items:center;
+    padding:4.5rem 0 4rem; border:0; }
+  .hero h1 { font-weight:800; font-size:clamp(3rem,9vw,5.5rem); line-height:.9;
+    text-transform:uppercase; margin:0 0 1.25rem; }
+  .hero h1 em { font-style:normal; color:var(--blaze); }
+  .herocta { display:flex; flex-wrap:wrap; gap:.75rem; margin-top:1.75rem; }
+
+  /* ---- the demo ---- */
+  .demo { background:var(--canvas); border:1px solid var(--rule); border-radius:3px;
+    padding:1.25rem; display:flex; flex-direction:column; gap:1rem; }
+  .demo svg { width:100%; height:auto; display:block; }
+  .demo .cap { font-family:var(--f-mono); font-size:.66rem; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--slate); text-align:center; }
+  .seg { display:flex; border:1px solid var(--rule); border-radius:2px; overflow:hidden; }
+  .seg button { flex:1; background:var(--surface); border:0; color:var(--slate);
+    font-family:var(--f-mono); font-size:.64rem; letter-spacing:.08em; text-transform:uppercase;
+    padding:.5rem .3rem; }
+  .seg button.on { background:var(--ink); color:var(--ground); }
+
+  .cell { transition:transform .75s cubic-bezier(.4,0,.2,1); transform-origin:center; }
+  .zip { transition:stroke-dashoffset .75s cubic-bezier(.4,0,.2,1); }
+  .gearbit { transition:opacity .5s ease .25s; }
+  @media (prefers-reduced-motion:reduce) {
+    .cell,.zip,.gearbit { transition:none; }
+  }
+
+  /* ---- use cases ---- */
+  .uses { display:grid; grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));
+    gap:1px; background:var(--rule); border:1px solid var(--rule); }
+  .uses div { background:var(--surface); padding:1.1rem 1.1rem 1.2rem; }
+  .uses h4 { font-weight:700; font-size:.95rem; margin:0 0 .35rem; }
+  .uses p { margin:0; font-size:.9rem; line-height:1.45; color:var(--slate); }
+
+  /* ---- product grid ---- */
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:1.5rem; }
+  .card { background:var(--surface); border:1px solid var(--rule); border-radius:3px;
+    display:flex; flex-direction:column; overflow:hidden; }
+  .card .art { background:var(--canvas); border-bottom:1px solid var(--rule);
+    padding:1.25rem; display:flex; justify-content:center; }
+  .card .art svg { width:100%; max-width:8rem; height:auto; }
+  .card .meat { padding:1.1rem 1.15rem 1.25rem; display:flex; flex-direction:column;
+    gap:.5rem; flex:1; }
+  .card h3 { font-weight:700; font-size:1.1rem; margin:0; }
+  .card .job { font-family:var(--f-mono); font-size:.64rem; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--blaze); }
+  .card p { margin:0; font-size:.92rem; line-height:1.45; color:var(--slate); }
+  .card .foot { margin-top:auto; padding-top:.75rem; display:flex; align-items:center;
+    justify-content:space-between; gap:.75rem; }
+  .price { font-family:var(--f-display); font-weight:700; font-size:1.25rem; }
+  .price s { color:var(--faint); font-weight:400; font-size:.8rem; margin-right:.35rem; }
+
+  /* ---- product detail ---- */
+  .pdp { display:grid; grid-template-columns:22rem 1fr; gap:3rem; align-items:start;
+    padding-top:3rem; }
+  .pdp .art { background:var(--canvas); border:1px solid var(--rule); border-radius:3px;
+    padding:2rem; position:sticky; top:5rem; }
+  .pdp .art svg { width:100%; height:auto; }
+  .swatches { display:flex; gap:.5rem; margin-top:1rem; justify-content:center; }
+  .swatches button { width:1.75rem; height:1.75rem; border-radius:50%; border:2px solid var(--rule); }
+  .swatches button.on { border-color:var(--ink); }
+  .spectable { width:100%; border-collapse:collapse; font-size:.92rem; margin-top:1rem; }
+  .spectable th,.spectable td { text-align:left; padding:.5rem .75rem; border-bottom:1px solid var(--rule); }
+  .spectable th { font-family:var(--f-mono); font-size:.64rem; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--faint); font-weight:400; width:11rem; }
+  .buyrow { display:flex; flex-wrap:wrap; gap:.75rem; align-items:center; margin:1.5rem 0; }
+  ul.feat { padding-left:1.1rem; margin:1rem 0; }
+  ul.feat li { margin-bottom:.45rem; }
+  ul.feat li::marker { color:var(--blaze); }
+
+  /* ---- compare ---- */
+  .tablewrap { overflow-x:auto; border:1px solid var(--rule); background:var(--surface); }
+  table.cmp { border-collapse:collapse; width:100%; min-width:36rem; font-size:.93rem; }
+  table.cmp th,table.cmp td { text-align:left; padding:.7rem 1rem; border-bottom:1px solid var(--rule); }
+  table.cmp thead th { font-family:var(--f-mono); font-size:.64rem; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--faint); font-weight:400; background:var(--sunk); }
+  table.cmp tbody th { font-family:var(--f-mono); font-size:.66rem; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--slate); font-weight:400; }
+  table.cmp tr:last-child th,table.cmp tr:last-child td { border-bottom:0; }
+
+  /* ---- faq / story ---- */
+  details { border-bottom:1px solid var(--rule); }
+  summary { cursor:pointer; padding:1rem 0; font-family:var(--f-display); font-weight:700;
+    font-size:1rem; list-style:none; display:flex; justify-content:space-between; gap:1rem; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:"+"; color:var(--blaze); font-weight:400; }
+  details[open] summary::after { content:"–"; }
+  details p { margin:0 0 1rem; color:var(--slate); max-width:62ch; }
+  .prose p { max-width:64ch; margin:0 0 1.05rem; }
+
+  /* ---- cart ---- */
+  .line { display:flex; align-items:center; gap:1rem; padding:1rem 0;
+    border-bottom:1px solid var(--rule); }
+  .line .nm { flex:1; min-width:0; }
+  .line h4 { font-weight:700; font-size:1rem; margin:0 0 .15rem; }
+  .line .sub { font-family:var(--f-mono); font-size:.66rem; letter-spacing:.06em; color:var(--faint); }
+  .qty { display:flex; align-items:center; border:1px solid var(--rule); border-radius:2px; }
+  .qty button { background:none; border:0; color:var(--ink); padding:.3rem .55rem; }
+  .qty span { font-family:var(--f-mono); font-size:.85rem; min-width:1.5rem; text-align:center; }
+  .ship { background:var(--surface); border:1px solid var(--rule); border-radius:3px;
+    padding:1rem 1.15rem; margin:1.5rem 0; }
+  .bar { height:5px; background:var(--sunk); border-radius:3px; overflow:hidden; margin-top:.6rem; }
+  .bar i { display:block; height:100%; background:var(--blaze); transition:width .4s ease; }
+  .totals { display:flex; justify-content:space-between; font-family:var(--f-display);
+    font-weight:700; font-size:1.2rem; padding:1rem 0; }
+
+  /* ---- footer ---- */
+  footer { border-top:2px solid var(--ink); margin-top:4rem; padding:2.5rem 0 4rem; }
+  .fcols { display:grid; grid-template-columns:repeat(auto-fit,minmax(12rem,1fr)); gap:2rem; }
+  .fcols h5 { font-family:var(--f-mono); font-size:.66rem; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--faint); margin:0 0 .75rem; font-weight:400; }
+  .fcols a,.fcols p { display:block; font-size:.92rem; color:var(--slate);
+    text-decoration:none; margin:0 0 .4rem; }
+  .fcols a:hover { color:var(--ink); }
+  .fine { margin-top:2.5rem; padding-top:1.25rem; border-top:1px solid var(--rule);
+    font-family:var(--f-mono); font-size:.66rem; line-height:1.8; color:var(--faint); }
+
+  .toast { position:fixed; left:50%; bottom:1.5rem; transform:translateX(-50%) translateY(150%);
+    background:var(--ink); color:var(--ground); font-family:var(--f-mono); font-size:.7rem;
+    letter-spacing:.06em; padding:.7rem 1.1rem; border-radius:2px; z-index:99;
+    transition:transform .3s ease; }
+  .toast.on { transform:translateX(-50%) translateY(0); }
+
+  @media (max-width:52rem) {
+    .hero { grid-template-columns:1fr; gap:2rem; }
+    .pdp { grid-template-columns:1fr; gap:2rem; }
+    .pdp .art { position:static; }
+    .navlinks { display:none; }
+    .navlinks.open { display:flex; position:absolute; top:3.75rem; left:0; right:0;
+      background:var(--ground); border-bottom:1px solid var(--rule); flex-direction:column;
+      padding:1rem 1.5rem; gap:.85rem; }
+    .menu { display:block; }
+  }
+</style>
+
+<div class="proto">PROTOTYPE — product specs are real, taken from dzuke.com. Names, prices, structure and positioning are the proposals from the revamp plan.</div>
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="#/" data-nav>DZUKE<span>.</span></a>
+  <div class="navlinks" id="navlinks">
+    <a href="#/shop" data-nav>Shop</a>
+    <a href="#/how" data-nav>How it works</a>
+    <a href="#/story" data-nav>Our story</a>
+    <a href="#/faq" data-nav>FAQ</a>
+  </div>
+  <button class="cartbtn" id="cartbtn" type="button">Cart (<span id="cartn">0</span>)</button>
+  <button class="menu" id="menu" type="button" aria-label="Menu">☰</button>
+</div></nav>
+
+<main>
+
+<!-- ============ HOME ============ -->
+<div class="view" id="v-home">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">The camp dresser</p>
+        <h1>Stop<br><em>digging.</em></h1>
+        <p class="lede">Packing cubes solve packing. The Dzuke Duffel solves what happens after you arrive — unzip it, hang it, and every layer you packed is a shelf you can reach.</p>
+        <div class="herocta">
+          <a class="btn" href="#/shop" data-nav>Shop the duffels</a>
+          <a class="btn ghost" href="#/how" data-nav>See how it works</a>
+        </div>
+      </div>
+      <div class="demo">
+        <div id="demoart"></div>
+        <div class="seg" role="group" aria-label="Duffel state">
+          <button type="button" data-state="packed">Packed</button>
+          <button type="button" class="on" data-state="hung">Hung</button>
+        </div>
+        <p class="cap" id="democap">Five compartments, deployed</p>
+      </div>
+    </div>
+  </div>
+
+  <section><div class="wrap">
+    <p class="eyebrow">Who it's for</p>
+    <h2 style="font-size:clamp(1.7rem,4vw,2.3rem);font-weight:800;margin-bottom:1.5rem">Anyone living out of a bag</h2>
+    <div class="uses" id="uses"></div>
+  </div></section>
+
+  <section><div class="wrap">
+    <p class="eyebrow">The range</p>
+    <h2 style="font-size:clamp(1.7rem,4vw,2.3rem);font-weight:800;margin-bottom:1.5rem">Pick by trip, not by size</h2>
+    <div class="grid" id="homegrid"></div>
+  </div></section>
+
+  <section><div class="wrap">
+    <p class="eyebrow">Compare</p>
+    <h2 style="font-size:clamp(1.7rem,4vw,2.3rem);font-weight:800;margin-bottom:1.5rem">What the tiers actually differ on</h2>
+    <div class="tablewrap"><table class="cmp" id="cmp"></table></div>
+  </div></section>
+</div>
+
+<!-- ============ SHOP ============ -->
+<div class="view" id="v-shop"><div class="wrap">
+  <section style="border:0">
+    <p class="eyebrow">Shop</p>
+    <h2 style="font-size:clamp(1.9rem,5vw,2.8rem);font-weight:800;margin-bottom:.75rem">Every Dzuke</h2>
+    <p class="lede" style="margin-bottom:2rem">Four products. One mechanism: compression straps that double as hanging straps, so the bag that rides in your pack becomes the shelves you live out of.</p>
+    <div class="grid" id="shopgrid"></div>
+  </section>
+</div></div>
+
+<!-- ============ PRODUCT ============ -->
+<div class="view" id="v-product"><div class="wrap"><div class="pdp" id="pdp"></div></div></div>
+
+<!-- ============ HOW ============ -->
+<div class="view" id="v-how"><div class="wrap">
+  <section style="border:0">
+    <p class="eyebrow">How it works</p>
+    <h2 style="font-size:clamp(1.9rem,5vw,2.8rem);font-weight:800;margin-bottom:1rem">One strap system, two jobs</h2>
+    <div class="prose">
+      <p class="lede" style="margin-bottom:2rem">The whole product is a single idea executed well: the straps that compress the duffel into your pack are the same straps you hang it from when you get there. Nothing else to carry, nothing else to set up.</p>
+    </div>
+    <div class="uses" style="margin-bottom:2rem">
+      <div><h4>1 · Pack it flat</h4><p>Load the compartments like drawers — layers, socks, food, gear. Cinch the compression straps and the whole thing collapses down to a 10-inch cylinder.</p></div>
+      <div><h4>2 · Carry it in</h4><p>At 10" across it drops straight into a backpacking pack. The Trail weighs half a pound empty, so the organization costs you almost nothing on the walk.</p></div>
+      <div><h4>3 · Hang it up</h4><p>Clip the strap to a branch, a tent loop, a truck door, a canopy pole, a fence post. Release the compression and the compartments space out into shelves.</p></div>
+      <div><h4>4 · Stop digging</h4><p>Unzip the full length of the side and every layer is visible at once. No dumping the pack out on the tent floor to find one thing.</p></div>
+    </div>
+    <div class="prose">
+      <p>It holds up to 50 lb total — no more than 25 lb in any single compartment — in water-resistant ripstop nylon. Machine washable on cold, hung to dry.</p>
+    </div>
+  </section>
+</div></div>
+
+<!-- ============ STORY ============ -->
+<div class="view" id="v-story"><div class="wrap">
+  <section style="border:0">
+    <p class="eyebrow">Our story</p>
+    <h2 style="font-size:clamp(1.9rem,5vw,2.8rem);font-weight:800;margin-bottom:1.25rem">It started in the High Uintas</h2>
+    <div class="prose">
+      <p class="lede">A few brothers who like getting outside packed for a week of fishing, several miles from the nearest dirt road.</p>
+      <p>Getting there was the easy part. Once camp was up, finding anything meant digging through a stuffed pack — and as the week went on, the clutter got worse. Eventually everything came out of the packs, and with nowhere else to put it, it all ended up on the floor of the tent.</p>
+      <p>The fix turned out to be simple. Give the bag compartments that behave like shelves. Unzip the entire side so you can see all of them at once. Use the compression straps to hang the whole thing off the ground. Nothing gets dumped out, nothing gets lost, and you can still compress it down to carry more home than you brought.</p>
+      <p>That's the Dzuke Duffel. We build travel and outdoor organization gear so the trip is about the trip.</p>
+    </div>
+  </section>
+</div></div>
+
+<!-- ============ FAQ ============ -->
+<div class="view" id="v-faq"><div class="wrap">
+  <section style="border:0">
+    <p class="eyebrow">FAQ</p>
+    <h2 style="font-size:clamp(1.9rem,5vw,2.8rem);font-weight:800;margin-bottom:1.5rem">Questions</h2>
+    <div id="faq"></div>
+  </section>
+</div></div>
+
+<!-- ============ CART ============ -->
+<div class="view" id="v-cart"><div class="wrap">
+  <section style="border:0">
+    <p class="eyebrow">Cart</p>
+    <h2 style="font-size:clamp(1.9rem,5vw,2.8rem);font-weight:800;margin-bottom:1.5rem">Your order</h2>
+    <div id="cartbody"></div>
+  </section>
+</div></div>
+
+</main>
+
+<footer><div class="wrap">
+  <div class="fcols">
+    <div>
+      <h5>Shop</h5>
+      <a href="#/product/trail" data-nav>Dzuke Trail</a>
+      <a href="#/product/basecamp" data-nav>Dzuke Basecamp</a>
+      <a href="#/product/weekender" data-nav>Dzuke Weekender</a>
+      <a href="#/product/carabiner" data-nav>Dzuke Carabiner</a>
+    </div>
+    <div>
+      <h5>Company</h5>
+      <a href="#/story" data-nav>Our story</a>
+      <a href="#/how" data-nav>How it works</a>
+      <a href="#/faq" data-nav>FAQ</a>
+    </div>
+    <div>
+      <h5>Support</h5>
+      <p>Ships in 3–5 business days</p>
+      <p>30-day returns &amp; exchanges</p>
+      <a href="mailto:dzukellc17@gmail.com">dzukellc17@gmail.com</a>
+    </div>
+    <div>
+      <h5>Follow</h5>
+      <a href="https://www.facebook.com/dzukeadventure/">Facebook</a>
+    </div>
+  </div>
+  <p class="fine">
+    Prototype built for the DZUKE revamp plan. Specifications, shipping and return terms, the origin story and the FAQ answers are taken from dzuke.com as published. Product names, prices, tier structure and positioning are proposals, not live offers — nothing here takes payment.
+  </p>
+</div></footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ---------------- data ---------------- */
+
+var PRODUCTS = [
+  {
+    id:"trail", name:"Dzuke Trail", was:"Original Dzuke Duffel", job:"Backpacking · 5 compartments",
+    price:59, oldPrice:44.99, cells:5,
+    blurb:"The one that started it all. Five compartments, sized to drop straight into a backpacking pack.",
+    copy:"Durable enough for the rugged outdoors, compact enough to fit spaciously in a backpack. Five compartments organize your clothes and gear, and the whole thing slides in and out of your pack — then hangs virtually anywhere, whether you're hammocking or tent camping.",
+    feats:[
+      "Five compartments that act like shelves",
+      "Full-length side zip — see every layer at once",
+      "Compression straps double as the hanging system",
+      "Drops into a backpacking pack at 10\" across"
+    ],
+    specs:[
+      ["Compartments","5, spaced 7\" apart"],
+      ["Capacity","45 liters"],
+      ["Dimensions","10\" diameter × 35\" tall"],
+      ["Weight","0.5 lb empty"],
+      ["Load","50 lb total · 25 lb max per compartment"],
+      ["Fabric","Water-resistant ripstop nylon"],
+      ["Care","Machine wash cold, hang to dry"]
+    ],
+    colors:["#8C2F2A","#2B4C7E","#6E7671"]
+  },
+  {
+    id:"basecamp", name:"Dzuke Basecamp", was:"Deluxe Dzuke Duffel", job:"Car camping & overlanding · 5 compartments",
+    price:79, oldPrice:54.99, cells:5,
+    blurb:"The full-size build, with compression straps sized for hanging off a truck door or canopy pole.",
+    copy:"Five compartments and easily adjustable compression straps that pull the load tight for transport, then take the whole duffel's weight when you hang it. Built for the trip where camp stays put for a few days.",
+    feats:[
+      "Five compartments, same shelf system",
+      "Easily adjustable compression straps",
+      "Hangs from branches, truck doors, canopies, fence posts",
+      "Holds up to 50 lb of clothing, food and gear"
+    ],
+    specs:[
+      ["Compartments","5"],
+      ["Load","50 lb total · 25 lb max per compartment"],
+      ["Fabric","Water-resistant ripstop nylon"],
+      ["Care","Machine wash cold, hang to dry"]
+    ],
+    colors:["#6E7671","#2B4C7E","#8C2F2A"]
+  },
+  {
+    id:"weekender", name:"Dzuke Weekender", was:"Dzuke Duffel Mini", job:"Short trips & day use · 3 compartments",
+    price:39, oldPrice:34.99, cells:3,
+    blurb:"The most compact of the three. Three compartments for picnics, barbecues, and throwing into a smaller bag.",
+    copy:"Designed to be the most compact Dzuke. Three compartments keep things organized on the move, durable enough for outdoor use and small enough to fit inside a bag you're already carrying.",
+    feats:[
+      "Three compartments",
+      "The most compact build in the range",
+      "Good for barbecues, picnics, and smaller bags",
+      "Same hanging and compression system"
+    ],
+    specs:[
+      ["Compartments","3"],
+      ["Fabric","Water-resistant ripstop nylon"],
+      ["Care","Machine wash cold, hang to dry"]
+    ],
+    colors:["#2B4C7E","#8C2F2A","#6E7671"]
+  },
+  {
+    id:"carabiner", name:"Dzuke Carabiner", was:"3D-Printed Dzuke Carabiner", job:"Accessory",
+    price:3, oldPrice:1.99, cells:0,
+    blurb:"The clip that hangs the duffel from a hook, tent, canopy or tree. Not for climbing.",
+    copy:"A 3D-printed carabiner made for hanging your Dzuke Duffel from hooks, tents, canopies or trees. It is not rated for climbing and should never be used for it.",
+    feats:["3D printed","Sized for the Dzuke hanging strap","Not for climbing — hanging use only"],
+    specs:[["Material","3D-printed polymer"],["Use","Hanging the duffel only — not climbing rated"]],
+    colors:["#B8410F","#23483A","#6E7671"]
+  }
+];
+
+var USES = [
+  ["Backpacking","Camp goes up, the duffel goes on a branch, and nothing gets emptied onto the tent floor."],
+  ["Van life & overlanding","Hanging storage in a build where floor space is the scarcest thing you own."],
+  ["Western hunting","Spike camp organization that survives a week and packs out smaller than it came in."],
+  ["Wildland fire","Fourteen-day rolls out of a red bag, with everything reachable at the end of a shift."],
+  ["Travel nursing","Thirteen weeks in a place that isn't yours, without unpacking into someone else's drawers."],
+  ["Missions & long stays","Eighteen months out of one bag, on a packing list that doesn't change."],
+  ["Boats & bike touring","Vertical storage in a space where nothing can sit loose on a flat surface."]
+];
+
+var FAQS = [
+  ["How do I hang it?","Clip a carabiner through the compression strap at the top and hang it from a hook, a tent loop, a canopy pole, a truck door, a fence post or a tree branch. The same straps that compress the duffel for transport carry its weight when it hangs."],
+  ["Can I wash it?","Yes. The Dzuke Duffel is machine washable on a cold cycle. Hang it to dry."],
+  ["Are the carabiners rated for climbing?","No. The 3D-printed Dzuke carabiners are made for hanging your duffel from hooks, tents, canopies or trees. They are not climbing equipment and must never be used for climbing."],
+  ["How much can it hold?","Up to 50 lb in total, with no more than 25 lb in any one compartment."],
+  ["Will it fit in my backpack?","The Trail is 10\" in diameter and 35\" tall compressed down, which is sized to slide into a backpacking pack. Compress the straps fully before loading it in."],
+  ["When will my order ship?","Orders ship within 3–5 business days."],
+  ["What's the return policy?","Products must be returned or exchanged within 30 days of receipt, based on the USPS timestamp date received."],
+  ["Who do I contact?","Email dzukellc17@gmail.com with any concerns."]
+];
+
+var COMPARE = [
+  ["","Weekender","Trail","Basecamp"],
+  ["Best for","Picnics, day use, packing inside another bag","Backpacking and thru-hiking","Car camping, overlanding, base camp"],
+  ["Compartments","3","5","5"],
+  ["Capacity","Compact","45 L","45 L"],
+  ["Dimensions","—","10\" × 35\"","—"],
+  ["Weight","—","0.5 lb","—"],
+  ["Load rating","50 lb total","50 lb total","50 lb total"],
+  ["Hanging system","Yes","Yes","Yes, adjustable straps"],
+  ["Price","$39","$59","$79"]
+];
+
+/* ---------------- svg ---------------- */
+
+function duffelSVG(cells, hung, color, w) {
+  cells = cells || 5;
+  var W = 200, H = 300, cw = 108, x = (W - cw) / 2;
+  var top = 62, gap = hung ? 38 : 15, ch = hung ? 32 : 14;
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + (w || W) + '" role="img" aria-label="Dzuke Duffel, ' + (hung ? 'hung open with compartments spread apart' : 'compressed for packing') + '">';
+  // carabiner + strap
+  s += '<g stroke="var(--slate)" stroke-width="4" fill="none" stroke-linecap="round">';
+  s += '<path d="M100 14 a11 11 0 1 1 0.01 0" />';
+  s += '<path d="M100 25 L100 ' + (top - 6) + '" />';
+  s += '</g>';
+  // compartments
+  for (var i = 0; i < cells; i++) {
+    var y = top + i * gap;
+    s += '<g class="cell">';
+    s += '<rect x="' + x + '" y="' + y + '" width="' + cw + '" height="' + ch + '" rx="4" ' +
+         'fill="' + color + '" stroke="var(--ink)" stroke-width="2" opacity="' + (hung ? .92 : .78) + '"/>';
+    if (hung) {
+      s += '<line x1="' + (x + 10) + '" y1="' + (y + ch) + '" x2="' + (x + cw - 10) + '" y2="' + (y + ch) +
+           '" stroke="var(--ink)" stroke-width="1.5" opacity=".35"/>';
+      s += '<g class="gearbit" opacity=".85">';
+      s += '<rect x="' + (x + 12) + '" y="' + (y + 8) + '" width="26" height="' + (ch - 15) + '" rx="2" fill="var(--ground)" opacity=".55"/>';
+      s += '<rect x="' + (x + 44) + '" y="' + (y + 8) + '" width="18" height="' + (ch - 15) + '" rx="2" fill="var(--ground)" opacity=".4"/>';
+      s += '</g>';
+    }
+    s += '</g>';
+  }
+  var bot = top + (cells - 1) * gap + ch;
+  // side zip
+  var zipLen = bot - top;
+  s += '<line class="zip" x1="' + (x + cw) + '" y1="' + top + '" x2="' + (x + cw) + '" y2="' + bot +
+       '" stroke="var(--blaze)" stroke-width="3" stroke-linecap="round" stroke-dasharray="' + zipLen +
+       '" stroke-dashoffset="' + (hung ? 0 : zipLen) + '"/>';
+  // compression straps
+  s += '<g stroke="var(--slate)" stroke-width="3" fill="none" opacity=".8">';
+  s += '<line x1="' + (x - 6) + '" y1="' + (top + 4) + '" x2="' + (x + cw + 6) + '" y2="' + (top + 4) + '"/>';
+  s += '<line x1="' + (x - 6) + '" y1="' + (bot - 4) + '" x2="' + (x + cw + 6) + '" y2="' + (bot - 4) + '"/>';
+  s += '</g>';
+  s += '</svg>';
+  return s;
+}
+
+/* ---------------- cart ---------------- */
+
+var cart = {};
+try {
+  var raw = localStorage.getItem("dzuke_cart");
+  if (raw) cart = JSON.parse(raw) || {};
+} catch (e) { cart = {}; }
+
+function saveCart() {
+  try { localStorage.setItem("dzuke_cart", JSON.stringify(cart)); } catch (e) {}
+}
+function cartCount() {
+  var n = 0;
+  for (var k in cart) if (Object.prototype.hasOwnProperty.call(cart, k)) n += cart[k];
+  return n;
+}
+function cartTotal() {
+  var t = 0;
+  for (var k in cart) {
+    if (!Object.prototype.hasOwnProperty.call(cart, k)) continue;
+    var p = findP(k);
+    if (p) t += p.price * cart[k];
+  }
+  return t;
+}
+function findP(id) {
+  for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].id === id) return PRODUCTS[i];
+  return null;
+}
+function addToCart(id) {
+  cart[id] = (cart[id] || 0) + 1;
+  saveCart(); syncCart();
+  var p = findP(id);
+  toast(p ? p.name + " added" : "Added");
+}
+function setQty(id, n) {
+  if (n <= 0) delete cart[id]; else cart[id] = n;
+  saveCart(); syncCart(); renderCart();
+}
+function syncCart() { document.getElementById("cartn").textContent = cartCount(); }
+
+var toastT;
+function toast(msg) {
+  var el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("on");
+  clearTimeout(toastT);
+  toastT = setTimeout(function () { el.classList.remove("on"); }, 1900);
+}
+
+/* ---------------- render ---------------- */
+
+function money(n) { return "$" + (n % 1 ? n.toFixed(2) : n); }
+
+function cardHTML(p) {
+  return '<article class="card">' +
+    '<div class="art">' + duffelSVG(p.cells || 3, true, p.colors[0]) + '</div>' +
+    '<div class="meat">' +
+      '<span class="job">' + p.job + '</span>' +
+      '<h3>' + p.name + '</h3>' +
+      '<p>' + p.blurb + '</p>' +
+      '<div class="foot">' +
+        '<span class="price tnum">' + money(p.price) + '</span>' +
+        '<a class="btn" href="#/product/' + p.id + '" data-nav>View</a>' +
+      '</div>' +
+    '</div></article>';
+}
+
+function renderStatic() {
+  document.getElementById("uses").innerHTML = USES.map(function (u) {
+    return '<div><h4>' + u[0] + '</h4><p>' + u[1] + '</p></div>';
+  }).join("");
+
+  document.getElementById("homegrid").innerHTML =
+    PRODUCTS.filter(function (p) { return p.cells > 0; }).map(cardHTML).join("");
+  document.getElementById("shopgrid").innerHTML = PRODUCTS.map(cardHTML).join("");
+
+  var head = COMPARE[0], rows = COMPARE.slice(1);
+  document.getElementById("cmp").innerHTML =
+    "<thead><tr>" + head.map(function (h) { return "<th scope='col'>" + h + "</th>"; }).join("") + "</tr></thead>" +
+    "<tbody>" + rows.map(function (r) {
+      return "<tr><th scope='row'>" + r[0] + "</th>" +
+        r.slice(1).map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>";
+    }).join("") + "</tbody>";
+
+  document.getElementById("faq").innerHTML = FAQS.map(function (f) {
+    return "<details><summary>" + f[0] + "</summary><p>" + f[1] + "</p></details>";
+  }).join("");
+}
+
+var pdpColor = {};
+
+function renderPDP(id) {
+  var p = findP(id);
+  var el = document.getElementById("pdp");
+  if (!p) { el.innerHTML = "<p>Product not found. <a href='#/shop' data-nav>Back to shop</a></p>"; return; }
+  var c = pdpColor[p.id] || p.colors[0];
+  el.innerHTML =
+    '<div class="art">' + duffelSVG(p.cells || 3, true, c) +
+      '<div class="swatches">' + p.colors.map(function (col) {
+        return '<button type="button" data-color="' + col + '" style="background:' + col + '"' +
+          (col === c ? ' class="on"' : '') + ' aria-label="Colour ' + col + '"></button>';
+      }).join("") + '</div>' +
+    '</div>' +
+    '<div>' +
+      '<p class="eyebrow">' + p.job + '</p>' +
+      '<h2 style="font-size:clamp(1.9rem,5vw,2.8rem);font-weight:800;margin-bottom:.6rem">' + p.name + '</h2>' +
+      '<p class="mono" style="font-size:.68rem;letter-spacing:.08em;color:var(--faint);margin:0 0 1rem">' +
+        'Sold on dzuke.com as “' + p.was + '” at ' + money(p.oldPrice) + '</p>' +
+      '<p class="lede">' + p.copy + '</p>' +
+      '<div class="buyrow">' +
+        '<span class="price tnum" style="font-size:1.8rem">' + money(p.price) + '</span>' +
+        '<button class="btn" type="button" data-add="' + p.id + '">Add to cart</button>' +
+      '</div>' +
+      '<ul class="feat">' + p.feats.map(function (f) { return "<li>" + f + "</li>"; }).join("") + '</ul>' +
+      '<h3 style="font-weight:700;font-size:1.05rem;margin-top:2rem">Specifications</h3>' +
+      '<table class="spectable"><tbody>' + p.specs.map(function (s) {
+        return "<tr><th scope='row'>" + s[0] + "</th><td>" + s[1] + "</td></tr>";
+      }).join("") + '</tbody></table>' +
+      '<p class="mono" style="font-size:.66rem;color:var(--faint);margin-top:1rem;line-height:1.7">' +
+        'Ships in 3–5 business days · 30-day returns · dzukellc17@gmail.com</p>' +
+    '</div>';
+
+  el.querySelectorAll("[data-color]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      pdpColor[p.id] = b.getAttribute("data-color");
+      renderPDP(p.id);
+    });
+  });
+}
+
+function renderCart() {
+  var el = document.getElementById("cartbody");
+  var ids = Object.keys(cart);
+  if (!ids.length) {
+    el.innerHTML = '<p class="lede">Nothing in the cart yet.</p>' +
+      '<p><a class="btn" href="#/shop" data-nav>Browse the range</a></p>';
+    return;
+  }
+  var total = cartTotal(), FREE = 75, left = Math.max(0, FREE - total);
+  var pct = Math.min(100, (total / FREE) * 100);
+
+  el.innerHTML = ids.map(function (id) {
+    var p = findP(id); if (!p) return "";
+    return '<div class="line">' +
+      '<div class="nm"><h4>' + p.name + '</h4><span class="sub">' + money(p.price) + ' each</span></div>' +
+      '<div class="qty">' +
+        '<button type="button" data-q="' + id + '" data-d="-1" aria-label="Decrease">−</button>' +
+        '<span class="tnum">' + cart[id] + '</span>' +
+        '<button type="button" data-q="' + id + '" data-d="1" aria-label="Increase">+</button>' +
+      '</div>' +
+      '<span class="price tnum" style="min-width:4.5rem;text-align:right">' + money(p.price * cart[id]) + '</span>' +
+    '</div>';
+  }).join("") +
+  '<div class="ship">' +
+    (left > 0
+      ? '<strong>' + money(left) + ' from free shipping.</strong> Add a Weekender or a couple of carabiners to clear it.'
+      : '<strong>Free shipping unlocked.</strong> Orders ship in 3–5 business days.') +
+    '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+  '</div>' +
+  '<div class="totals"><span>Subtotal</span><span class="tnum">' + money(total) + '</span></div>' +
+  '<button class="btn" type="button" disabled>Checkout — prototype only</button>';
+
+  el.querySelectorAll("[data-q]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var id = b.getAttribute("data-q"), d = parseInt(b.getAttribute("data-d"), 10);
+      setQty(id, (cart[id] || 0) + d);
+    });
+  });
+}
+
+/* ---------------- demo ---------------- */
+
+var demoHung = true;
+function renderDemo() {
+  document.getElementById("demoart").innerHTML = duffelSVG(5, demoHung, "#8C2F2A");
+  document.getElementById("democap").textContent =
+    demoHung ? "Five compartments, deployed" : "Compressed to 10\" — fits the pack";
+  document.querySelectorAll("[data-state]").forEach(function (b) {
+    b.classList.toggle("on", (b.getAttribute("data-state") === "hung") === demoHung);
+  });
+}
+
+/* ---------------- router ---------------- */
+
+var VIEWS = ["home", "shop", "product", "how", "story", "faq", "cart"];
+
+function route() {
+  var h = (location.hash || "#/").replace(/^#\/?/, "");
+  var parts = h.split("/").filter(Boolean);
+  var name = parts[0] || "home";
+  if (VIEWS.indexOf(name) === -1) name = "home";
+  if (name === "product") renderPDP(parts[1]);
+  if (name === "cart") renderCart();
+
+  VIEWS.forEach(function (v) {
+    var el = document.getElementById("v-" + v);
+    if (el) el.classList.toggle("on", v === name);
+  });
+  document.querySelectorAll(".navlinks a").forEach(function (a) {
+    a.classList.toggle("on", a.getAttribute("href") === "#/" + name);
+  });
+  document.getElementById("navlinks").classList.remove("open");
+  window.scrollTo(0, 0);
+}
+
+/* ---------------- wire up ---------------- */
+
+renderStatic();
+renderDemo();
+syncCart();
+route();
+
+window.addEventListener("hashchange", route);
+
+document.getElementById("cartbtn").addEventListener("click", function () { location.hash = "#/cart"; });
+document.getElementById("menu").addEventListener("click", function () {
+  document.getElementById("navlinks").classList.toggle("open");
+});
+
+document.addEventListener("click", function (e) {
+  var add = e.target.closest("[data-add]");
+  if (add) { addToCart(add.getAttribute("data-add")); return; }
+  var st = e.target.closest("[data-state]");
+  if (st) { demoHung = st.getAttribute("data-state") === "hung"; renderDemo(); }
+});
+
+// gentle first-load demonstration of the transformation
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  demoHung = false; renderDemo();
+  setTimeout(function () { demoHung = true; renderDemo(); }, 900);
+}
+</script>
