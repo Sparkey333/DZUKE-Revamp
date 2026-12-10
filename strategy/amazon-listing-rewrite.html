@@ -1,0 +1,422 @@
+<title>DZUKE — Amazon Listing Rewrite</title>
+<style>
+  :root {
+    --ground:#E9EBE6; --surface:#F4F5F1; --sunk:#DDE0D9; --ink:#141C18;
+    --slate:#59635C; --faint:#8B958D; --rule:#C9CEC5;
+    --spruce:#23483A; --spruce-i:#FFFFFF; --blaze:#B8410F;
+    --ok:#2F6B4F; --warn:#B8410F;
+    --f-display:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    --f-body:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --f-mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --gutter:7.5rem;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --ground:#101613; --surface:#18211C; --sunk:#0A0F0C; --ink:#E4E8E3;
+    --slate:#9BA69E; --faint:#6E7A72; --rule:#2B3831;
+    --spruce:#7FB79C; --spruce-i:#0C130F; --blaze:#F0722F;
+    --ok:#6FBF95; --warn:#F0722F;
+  }}
+  :root[data-theme="dark"]{
+    --ground:#101613; --surface:#18211C; --sunk:#0A0F0C; --ink:#E4E8E3;
+    --slate:#9BA69E; --faint:#6E7A72; --rule:#2B3831;
+    --spruce:#7FB79C; --spruce-i:#0C130F; --blaze:#F0722F;
+    --ok:#6FBF95; --warn:#F0722F;
+  }
+
+  *{box-sizing:border-box}
+  body{background:var(--ground);color:var(--ink);font-family:var(--f-body);
+    font-size:1.0625rem;line-height:1.62;margin:0;padding:0 1.5rem 6rem;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:62rem;margin:0 auto}
+  h1,h2,h3,h4{font-family:var(--f-display);letter-spacing:-.028em;text-wrap:balance;margin:0}
+  a{color:var(--blaze);text-underline-offset:2px}
+  :focus-visible{outline:2px solid var(--blaze);outline-offset:3px;border-radius:2px}
+
+  .masthead{padding:4.5rem 0 2rem;border-bottom:2px solid var(--ink)}
+  .eyebrow{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--slate);margin:0 0 1.75rem;
+    display:flex;flex-wrap:wrap;gap:.5rem 1.25rem}
+  .eyebrow span::before{content:"▚ ";color:var(--blaze)}
+  h1{font-weight:800;font-size:clamp(2.5rem,8vw,4.75rem);line-height:.94;
+    text-transform:uppercase;margin:0 0 1.25rem}
+  h1 em{font-style:normal;color:var(--blaze)}
+  .deck{font-size:1.2rem;line-height:1.5;color:var(--slate);max-width:50ch;margin:0}
+
+  .sec{display:grid;grid-template-columns:var(--gutter) minmax(0,1fr);gap:0 2.5rem;
+    padding-top:3.5rem;margin-top:3.5rem;border-top:1px solid var(--rule)}
+  .sec:first-of-type{border-top:0;margin-top:0}
+  .tag{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--blaze);padding-top:.5rem}
+  .tag b{display:block;color:var(--faint);font-weight:400;margin-top:.35rem;letter-spacing:.06em}
+  .body{min-width:0}
+  h2{font-weight:800;font-size:clamp(1.65rem,4vw,2.35rem);line-height:1.05;margin:0 0 1.25rem}
+  h3{font-weight:700;font-size:1.05rem;margin:2.25rem 0 .6rem}
+  p{max-width:68ch;margin:0 0 1.05rem}
+  .lede{font-size:1.16rem;line-height:1.55;color:var(--slate)}
+  ul,ol{max-width:68ch;padding-left:1.15rem;margin:0 0 1.05rem}
+  li{margin-bottom:.5rem}
+  ul li::marker{color:var(--blaze)}
+  code{font-family:var(--f-mono);font-size:.88em;background:var(--sunk);padding:.1em .35em;border-radius:2px}
+
+  .alert{border-left:3px solid var(--blaze);background:var(--surface);
+    padding:1.1rem 1.25rem;margin:1.5rem 0;max-width:68ch}
+  .alert h4{font-weight:700;font-size:1rem;margin:0 0 .5rem;color:var(--blaze)}
+  .alert p{margin:0 0 .6rem}
+  .alert p:last-child{margin:0}
+
+  .field{border:1px solid var(--rule);background:var(--surface);border-radius:3px;
+    margin:0 0 1rem;overflow:hidden}
+  .fhead{display:flex;align-items:center;gap:.75rem;padding:.6rem .9rem;
+    background:var(--sunk);border-bottom:1px solid var(--rule);flex-wrap:wrap}
+  .fname{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--slate);margin-right:auto}
+  .count{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.06em;
+    font-variant-numeric:tabular-nums;color:var(--ok)}
+  .count.over{color:var(--warn);font-weight:700}
+  .cp{background:none;border:1px solid var(--rule);border-radius:2px;color:var(--slate);
+    font-family:var(--f-mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;
+    padding:.22rem .5rem;cursor:pointer}
+  .cp:hover{color:var(--ink);border-color:var(--slate)}
+  .fbody{padding:.85rem .9rem;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;
+    white-space:pre-wrap;word-break:break-word}
+  .why{padding:.6rem .9rem .8rem;border-top:1px dashed var(--rule);
+    font-size:.9rem;line-height:1.5;color:var(--slate)}
+  .why::before{content:"Why ";font-family:var(--f-mono);font-size:.64rem;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+
+  .skuhead{display:flex;align-items:baseline;gap:.75rem;flex-wrap:wrap;
+    margin:2.5rem 0 1rem;padding-bottom:.5rem;border-bottom:2px solid var(--ink)}
+  .skuhead h3{font-size:1.4rem;font-weight:800;margin:0}
+  .asin{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.08em;color:var(--faint)}
+
+  .tablewrap{overflow-x:auto;border:1px solid var(--rule);margin:1.5rem 0}
+  table{border-collapse:collapse;width:100%;min-width:34rem;background:var(--surface);font-size:.93rem}
+  th,td{text-align:left;padding:.65rem .9rem;border-bottom:1px solid var(--rule);vertical-align:top}
+  thead th{font-family:var(--f-mono);font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--faint);font-weight:400;background:var(--sunk)}
+  tbody th{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.05em;color:var(--slate);
+    font-weight:400;width:9rem}
+  tr:last-child th,tr:last-child td{border-bottom:0}
+
+  .mod{border:1px solid var(--rule);background:var(--surface);border-radius:3px;
+    padding:1.25rem 1.35rem 1.35rem;margin:0 0 1rem}
+  .modtop{display:flex;align-items:baseline;gap:.75rem;flex-wrap:wrap;margin-bottom:.75rem}
+  .modn{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.1em;color:var(--spruce-i);
+    background:var(--spruce);padding:.2rem .45rem;border-radius:2px}
+  .mod h4{font-weight:700;font-size:1.05rem;margin:0;margin-right:auto}
+  .modspec{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.06em;color:var(--faint)}
+  .mod .brief{border-left:2px solid var(--rule);padding-left:.9rem;margin:.9rem 0 0;
+    font-size:.92rem;line-height:1.5;color:var(--slate)}
+  .mod .brief b{color:var(--ink);font-weight:700}
+
+  .foot{margin-top:4rem;padding-top:1.5rem;border-top:2px solid var(--ink);
+    font-family:var(--f-mono);font-size:.7rem;letter-spacing:.05em;color:var(--faint);line-height:1.8}
+  .foot a{color:var(--slate)}
+
+  .toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%) translateY(150%);
+    background:var(--ink);color:var(--ground);font-family:var(--f-mono);font-size:.7rem;
+    padding:.7rem 1.1rem;border-radius:2px;z-index:99;transition:transform .3s ease}
+  .toast.on{transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:46rem){
+    :root{--gutter:0}
+    .sec{grid-template-columns:minmax(0,1fr);gap:0}
+    .tag{padding:0 0 .9rem}
+    .tag b{display:inline;margin:0 0 0 .6rem}
+  }
+</style>
+
+<div class="wrap">
+
+<header class="masthead">
+  <p class="eyebrow"><span>Amazon listing rewrite</span><span>Prepared 7 Nov 2026</span><span>Dzuke Adventure LLC</span></p>
+  <h1>Every field,<br>rewritten to<br><em>the new rules.</em></h1>
+  <p class="deck">Copy-ready titles, bullets, search terms and a six-module A+ build for all three duffels — written against the limits Amazon began enforcing in July, not the ones the guides still quote.</p>
+</header>
+
+<!-- 00 -->
+<section class="sec">
+  <p class="tag">00<b>Read first</b></p>
+  <div class="body">
+    <h2>Two things changed in July, and both break the old playbook</h2>
+
+    <div class="alert">
+      <h4>Titles are now capped at 75 characters — hard</h4>
+      <p>As of <strong>27 July 2026</strong>, titles in every non-media category must be 75 characters or fewer, including spaces. Amazon rewrites over-limit titles with its own AI on its own schedule. Brand-registered sellers get a 14-day review window in Review Listings Changes; sellers without Brand Registry get no window at all — Amazon just applies it.</p>
+      <p>Your listings won't be suppressed, so this isn't an emergency. But it does mean that if you don't write the 75 characters yourself, a model that has never seen your product will. <strong>Get Brand Registry sorted before you touch anything else</strong> — without it you have no review window and no A+ Content either.</p>
+    </div>
+
+    <div class="alert">
+      <h4>There's a new field: Item Highlights</h4>
+      <p>Amazon added <strong>Item Highlights</strong>, a searchable field of up to 125 characters that renders directly below the title. Total indexable space is back to roughly 200 characters, but split across two fields doing different jobs: the title carries the terms people actually type, and Item Highlights carries the qualifiers that used to bloat titles.</p>
+      <p>Almost nobody has filled this in yet. It is, right now, the cheapest indexed real estate on the platform.</p>
+    </div>
+
+    <h3>Where the positioning goes</h3>
+    <p>The revamp plan argues for selling a <em>camp dresser</em> rather than a travel organizer. That holds everywhere on the page — except the 75-character title. Nobody searches "camp dresser" yet, and every character in that field has to earn its keep against real search volume. So the titles below lead with the words people type — <code>hanging</code>, <code>gear organizer</code>, <code>camping</code>, <code>compartments</code> — and the reframe does its work in Item Highlights, the bullets, the images and the A+ content, where it converts rather than fetches.</p>
+  </div>
+</section>
+
+<!-- 01 -->
+<section class="sec">
+  <p class="tag">01<b>Blocker</b></p>
+  <div class="body">
+    <h2>Fix this before you publish anything</h2>
+    <div class="alert">
+      <h4>The Mini listing is carrying the Original's specifications</h4>
+      <p>ASIN <code>B086R6W5LN</code> is sold as <strong>Mini</strong>, but its bullets read "45 liter capacity … 35" tall with 7" spaced compartments" and "separate dirty clothes from clean on long trips with <strong>5 compartments</strong>." The Mini has three compartments and is a materially smaller bag. The same spec block appears on the product page at dzuke.com, so this looks like one copy-paste that propagated to both channels.</p>
+      <p>This is not cosmetic. A buyer who orders a 45 L bag and receives a three-compartment Mini has a legitimate not-as-described claim — that's returns, negative reviews, and on repeat, a listing-quality flag. <strong>Get the real Mini dimensions off a tape measure and a kitchen scale before this listing goes live again.</strong> Every field below marked <code>[MEASURE]</code> is waiting on that.</p>
+    </div>
+    <p>Two smaller contradictions to settle at the same time: the site lists the Original at 0.5 lb while Amazon and the Kickstarter both say "just under 1 lb"; and the Amazon bullets promise "red, blue, or gray" on a listing where only one colour is buyable. Pick the true number, and describe only the variant the shopper is looking at.</p>
+  </div>
+</section>
+
+<!-- 02 -->
+<section class="sec">
+  <p class="tag">02<b>Category</b></p>
+  <div class="body">
+    <h2>Re-categorize, but not all at once</h2>
+    <p>The plan's earlier advice was to move out of Travel Packing Organizers into camping storage. That's still directionally right — "camp organizer," "camping gear organizer" and "tent organizer" are where this product's demand actually lives, and in Packing Organizers you're ranked against $25 six-piece cube sets — but it needs one correction.</p>
+    <p><strong>Changing a browse node resets the listing's category rank and sales-rank history.</strong> On a listing with years of review equity, that's a real cost, and it's not reversible on your schedule. So:</p>
+    <ul>
+      <li><strong>Move the Mini first.</strong> It's the lowest-traffic SKU and it has to be re-published anyway to fix the spec bug. Use it as the test.</li>
+      <li><strong>Leave the Original where it is for 60 days</strong> and go after camp intent through Item Highlights, bullets and backend terms instead. Those index without touching the node.</li>
+      <li><strong>Compare sessions and conversion</strong> between the two, then move the Original only if the Mini's numbers justify it.</li>
+    </ul>
+    <p>Whatever you decide on nodes, add camping and hiking as a secondary browse path where the category allows it, and make sure the <code>Special Features</code> and <code>Recommended Uses</code> attributes carry <em>hanging</em>, <em>compression</em> and <em>camping</em> — those feed filters that the copy can't reach.</p>
+  </div>
+</section>
+
+<!-- 03 -->
+<section class="sec">
+  <p class="tag">03<b>Copy</b></p>
+  <div class="body">
+    <h2>The listings</h2>
+    <p class="lede">Every field below is live-counted against Amazon's real limit — titles at 75 characters, Item Highlights at 125, bullets at 255, description at 2,000, and backend search terms at 250 <em>bytes</em> rather than characters. Copy buttons put the exact string on your clipboard.</p>
+    <div id="skus"></div>
+  </div>
+</section>
+
+<!-- 04 -->
+<section class="sec">
+  <p class="tag">04<b>Images</b></p>
+  <div class="body">
+    <h2>The image stack</h2>
+    <p>Amazon shoppers decide in the gallery, not the copy. Seven slots plus video, in this order — the sequence matters more than any single shot.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th scope="col">Slot</th><th scope="col">Shot</th><th scope="col">Job</th></tr></thead>
+      <tbody id="imgs"></tbody>
+    </table></div>
+    <p><strong>Main image rules:</strong> pure white background (RGB 255,255,255), product filling ≥85% of the frame, 1600 px on the longest side minimum so hover-zoom engages, no text, no props, no watermarks. Every other slot may carry text and lifestyle context.</p>
+    <p><strong>The video is the single highest-leverage asset here.</strong> Twenty seconds, no narration needed: compressed cylinder → slide out of the pack → clip the carabiner → release the straps → shelves deploy → hand pulls one item out without disturbing the rest. That last beat is the entire sales argument and it does not survive being described in text.</p>
+  </div>
+</section>
+
+<!-- 05 -->
+<section class="sec">
+  <p class="tag">05<b>A+ Content</b></p>
+  <div class="body">
+    <h2>Six modules, in order</h2>
+    <p>Requires Brand Registry. A+ replaces the plain description on desktop and pushes it below the fold on mobile, so treat the description as a fallback and put the real argument here. Amazon reports A+ typically lifting conversion in the mid-single digits to low teens; on a product this hard to understand from a photo, the upside sits at the high end of that.</p>
+    <p>Module copy limits vary by type and Amazon tightens them without notice — the counts below are live against the commonly enforced ceilings, but paste into the builder and check before publishing.</p>
+    <div id="mods"></div>
+  </div>
+</section>
+
+<!-- 06 -->
+<section class="sec">
+  <p class="tag">06<b>After</b></p>
+  <div class="body">
+    <h2>Once it's live</h2>
+    <ul>
+      <li><strong>Don't judge it for 14 days.</strong> Re-indexing takes time and rank wobbles after any major listing edit. Changing things again on day three just resets the clock.</li>
+      <li><strong>Then check indexation.</strong> Search <code>"dzuke" + [each backend term]</code> and confirm the ASIN returns. Terms that don't index are wasted bytes — swap them.</li>
+      <li><strong>Turn on Sponsored Products at a small budget</strong>, exact-match only, on the long-tail phrases in the backend list. Let it run two weeks before touching bids. Harvest the search-term report for anything converting that you didn't predict.</li>
+      <li><strong>Vine on the Mini</strong> once its specs are corrected — it's the SKU with the least review equity to lose and the most to gain.</li>
+      <li><strong>Watch the returns reason codes</strong> for 60 days. If "not as described" drops after the spec fix, that's your evidence the bug was costing money, and it's worth knowing how much.</li>
+    </ul>
+    <div class="alert">
+      <h4>One thing Amazon can't fix</h4>
+      <p>The Deluxe is listed on sierra.com at <strong>$24.99, marked closeout</strong>, against $54.99. Shoppers price-check, and Amazon's own pricing systems watch external retailers — a well-known external price at less than half yours can suppress the Buy Box. The listing rewrite is worth doing regardless, but the pricing in the plan won't hold until that channel clears.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  Sources — <a href="https://www.amazon.com/Dzuke-Outdoor-Travel-Organizer/dp/B086R6W5LN">Current Amazon listing (B086R6W5LN)</a> · <a href="https://dzuke.com/collections/all">dzuke.com catalogue</a> · <a href="https://www.sierra.com/dzuke-deluxe-packing-duffel-bag-grey~p~4gauf/">Sierra closeout listing</a><br>
+  Limits as verified August 2026: 75-character titles enforced from 27 July 2026, Item Highlights 125 characters, seller bullets 255 characters, description 2,000 characters, backend search terms under 250 bytes. Amazon changes these without notice — re-check in Seller Central before publishing. Existing listing copy was read from search indexes; dzuke.com and Amazon could not be fetched directly from this environment, so spot-check against the live pages.
+</footer>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+var LIM = { title:75, highlights:125, bullet:255, desc:2000, terms:250 };
+
+var SKUS = [
+  {
+    name:"Original Dzuke Duffel", sub:"→ the hero SKU", asin:"ASIN B07X8PSPMP · listed at $44.99",
+    title:"Dzuke Hanging Camp Gear Organizer, 5 Compartments, Backpacking, 45L",
+    titleWhy:"Leads with the phrases that carry real volume — \"hanging\", \"camp\", \"gear organizer\" — then the qualifiers a shopper filters on. \"Camp dresser\" is deliberately absent: it is the positioning, not yet a search term, and at 75 characters there is no room for a phrase nobody types.",
+    highlights:"Unzips into 5 hanging shelves. Compresses to 10\" for your pack. Holds 50 lb. Water-resistant ripstop.",
+    highlightsWhy:"The new field, and almost nobody is using it. Carries the qualifiers that no longer fit in the title, and the numbers that answer the two questions every shopper has: will it fit my pack, and will it hold my stuff.",
+    bullets:[
+      "STOP DIGGING THROUGH YOUR PACK: Unzip the full length of the side and all five compartments open at once, like shelves. Grab the one thing you need without dumping everything onto the tent floor and repacking it later.",
+      "HANGS WHEREVER YOU LAND: Clip the center loop to a tent, a tree branch, a truck door while car camping, a tailgate, a canopy pole, a fence post or a hotel closet rod. Gear stays off the ground and at arm's reach.",
+      "COMPRESSES INTO YOUR BACKPACK: The same straps that hang it cinch it down to a 10 inch cylinder that slides into any backpacking pack. Weighs just under 1 lb empty, so the organization costs you almost nothing on the walk in.",
+      "FIVE COMPARTMENTS, 45 LITERS: 35 inches tall with 7 inch spacing. Holds up to 50 lb total, no more than 25 lb per compartment. Keep dirty clothes away from clean, or food away from layers, for the whole trip.",
+      "BUILT TO GET RAINED ON: Water-resistant ripstop nylon with a double-zipper closure flap. Machine washable on a cold cycle, hang to dry. Designed in Utah by backpackers who got tired of living out of a pile."
+    ],
+    bulletsWhy:"The current bullets open with \"multi-purpose compression straps\" — a component, not a reason to buy. These open with the problem, in the shopper's words, and keep every spec that was already there. Front-loaded capitals survive mobile truncation, which cuts around 190 characters.",
+    desc:"The Dzuke Duffel is what you hang up when you get there.\n\nMost packing organizers solve the suitcase. This one solves the four days after you arrive — the part where your pack becomes a pile and finding a clean shirt means unpacking everything you own onto the floor of a tent.\n\nFive compartments act like shelves. Unzip the entire side and every layer is visible at once. Clip the center loop to a branch, a tent hook, a truck door, a canopy or a closet rod, release the compression straps, and the compartments space out into a dresser that happens to weigh under a pound.\n\nWhen it is time to move, the same straps pull everything back down to a 10 inch cylinder that slides into a backpacking pack — and compress harder than you packed, so there is room to carry something home.\n\nSPECIFICATIONS\n45 liter capacity, 5 compartments spaced 7 inches apart\n10 inch diameter, 35 inches tall\nHolds 50 lb total, maximum 25 lb per compartment\nJust under 1 lb empty\nWater-resistant ripstop nylon, double-zipper closure flap\nMachine wash cold, hang to dry\n\nBuilt by a few brothers from a fishing trip in the High Uintas, where the gear ended up on the tent floor and stayed there all week.",
+    descWhy:"A+ Content replaces this on desktop, but it still indexes and it still shows on some mobile views and on the app. Written so it stands alone if A+ is not live yet.",
+    terms:"dresser shelf hammock overlanding vanlife rv hunting spike thru hike bunkhouse dorm closet rod cabin bunk collapsible stackable dividers cubes shelves haul road trip scout missionary fishing float basecamp wall tent glamping trunk vertical hanger",
+    termsWhy:"No brand, no words already in the title (Amazon dedupes and repeats waste bytes), no punctuation, no competitor brands, singular OR plural but never both. Every term here is a use case or an adjacent audience the title cannot reach."
+  },
+  {
+    name:"Dzuke Duffel Mini", sub:"→ fix specs before publishing", asin:"ASIN B086R6W5LN · listed at $34.99",
+    title:"Dzuke Hanging Gear Organizer, 3 Compartments, Compact Travel",
+    titleWhy:"Same head terms as the Original so both benefit from the same relevance, differentiated on the two things that actually distinguish this SKU. Deliberately short of the 75 cap — there is nothing true left to add until the bag is measured.",
+    highlights:"3 hanging compartments for short trips, picnics and BBQs. Packs inside a bag you already carry.",
+    highlightsWhy:"The Mini's real job is different from the Original's, and the current listing never says so. This is where that distinction earns its keep.",
+    bullets:[
+      "THE COMPACT ONE: Three compartments instead of five, built to slide inside a bag you are already carrying. For weekends, picnics, barbecues and trips where a full backpacking organizer is more than you need.",
+      "SAME HANGING SYSTEM: Clip the center loop to a tent, branch, tailgate, canopy pole, fence post or closet rod. The compression straps that hold it shut are the same straps that take its weight when it hangs.",
+      "UNZIPS INTO SHELVES: Open the full side and all three compartments are visible at once. No digging, no dumping the bag out to find the one thing at the bottom of it.",
+      "STOP AND MEASURE: [MEASURE] Confirm capacity in liters, height, diameter and empty weight from the actual product before this bullet goes live. The figures currently published belong to the Original.",
+      "BUILT TO GET RAINED ON: Water-resistant ripstop nylon with a double-zipper closure flap. Machine washable on a cold cycle, hang to dry. Designed in Utah by backpackers."
+    ],
+    bulletsWhy:"Bullet four is deliberately left as a blocker rather than filled with a plausible guess. Publishing invented dimensions on a listing that already has wrong ones makes the returns problem worse, not better.",
+    desc:"The smallest Dzuke, for the trips that don't need the big one.\n\nThree compartments that open like shelves when you unzip the side, and a hanging loop that clips to a tent, a branch, a tailgate, a canopy or a closet rod. It keeps a weekend's worth of things off the ground and visible, then packs down small enough to ride inside a bag you are already carrying.\n\nGood for weekends away, picnics, barbecues where the plates and condiments need somewhere to live, and any trip where a full backpacking organizer would be more bag than the job needs.\n\nSPECIFICATIONS\n3 compartments\n[MEASURE] capacity, dimensions and empty weight to be confirmed from the physical product\nWater-resistant ripstop nylon, double-zipper closure flap\nMachine wash cold, hang to dry\n\nFrom the same fishing trip in the High Uintas that produced the original.",
+    descWhy:"Kept deliberately shorter than the Original's. The Mini is a simpler proposition and padding it out with the Original's borrowed specifications is exactly how the current listing went wrong.",
+    terms:"small weekend picnic barbecue tailgate dorm bunk cabin shelf tent overnight carry on toiletry diaper beach pool gym locker collapsible dividers pouch dresser closet rod hammock scout sleepover cubes shelves stackable rv van glovebox trunk caddy",
+    termsWhy:"Aimed at a different buyer than the Original — shorter trips, indoor and casual use, gifting. There is little point competing with your own hero SKU for backpacking terms."
+  },
+  {
+    name:"Deluxe Dzuke Duffel", sub:"→ hold until Sierra clears", asin:"Not currently listed separately · $54.99",
+    title:"Dzuke Deluxe Hanging Camp Organizer, 5 Compartments, Adjustable",
+    titleWhy:"\"Camp\" rather than \"camping\" buys three characters and indexes on both. \"Adjustable\" is the one honest differentiator over the Original that is currently documented — until the spec upgrades in the revamp plan actually exist, there is nothing else true to claim.",
+    highlights:"Adjustable compression straps hang the full 50 lb load from a truck door, canopy or branch.",
+    highlightsWhy:"Names the use case that separates Deluxe from Original — base camp and vehicle-based trips rather than carrying it on your back.",
+    bullets:[
+      "FOR CAMP THAT STAYS PUT: Five compartments and adjustable compression straps sized for hanging off a truck door, a canopy pole or a low branch. Built for the trip where you set up once and live there for a few days.",
+      "ADJUSTABLE COMPRESSION: The straps cinch the load tight for transport, then take the whole duffel's weight when you hang it. One system, two jobs, nothing extra to pack or set up at camp.",
+      "UNZIPS INTO FIVE SHELVES: Open the full side and every compartment is reachable at once. Clothing, food and gear stay separated and off the ground for the length of the trip.",
+      "HOLDS 50 POUNDS: Up to 50 lb total, no more than 25 lb in any single compartment. Enough for a week of layers, or a family's worth of camp kitchen.",
+      "BUILT TO GET RAINED ON: Water-resistant ripstop nylon with a double-zipper closure flap. Machine washable on a cold cycle, hang to dry. Designed in Utah by backpackers."
+    ],
+    bulletsWhy:"Every claim here traces to something already published. Resist adding the waterproof base panel and boot compartment from the revamp plan until those are actually manufactured — a spec claim you cannot ship is a returns problem and an ASIN suppression risk.",
+    desc:"The full-size Dzuke, for camp that stays put.\n\nFive compartments that open like shelves the moment you unzip the side, and adjustable compression straps that do two jobs: pull the load tight while it travels, then carry its whole weight when you hang it from a truck door, a canopy pole, a fence post or a branch.\n\nIt holds up to 50 lb of clothing, food and gear — no more than 25 lb in any one compartment — so a week of layers or an entire camp kitchen stays organized, visible and off the ground.\n\nSPECIFICATIONS\n5 compartments\nAdjustable compression and hanging straps\nHolds 50 lb total, maximum 25 lb per compartment\nWater-resistant ripstop nylon, double-zipper closure flap\nMachine wash cold, hang to dry\n\nFrom a fishing trip in the High Uintas, where everything ended up on the floor of the tent.",
+    descWhy:"Deliberately claims less than the Original's description, because less is currently documented about this SKU. Fill the gap with real measurements rather than adjectives.",
+    terms:"overlanding vanlife truck bed rv trailer basecamp car tailgate canopy awning hunting elk outfitter wall glamping cabin bunkhouse shelf storage dresser closet rod fifth wheel toy hauler roof top annex galley chuck box gear haul family",
+    termsWhy:"Skews hard to vehicle-based camping, which is where the larger and heavier SKU actually belongs and where the revamp plan's Van Kit will eventually live."
+  }
+];
+
+var IMAGES = [
+  ["1 · Main","Hung and open, five compartments loaded, pure white background","Must read as furniture, not a bag. This is the whole fight in one frame."],
+  ["2","Split frame: compressed 10\" cylinder beside the deployed shelves","Answers \"how does that fit in my pack\" before it's asked."],
+  ["3","In a tent, clipped to the ceiling loop, hand pulling out a folded layer","Shows the moment of use. The hand matters — it gives scale and motion."],
+  ["4","Sliding into a loaded backpacking pack","Kills the number-one objection: that it's too bulky to carry."],
+  ["5","Annotated spec diagram — 45 L, 10\" × 35\", 7\" spacing, 50 lb","The shopper who scrolls the gallery instead of reading bullets."],
+  ["6","Grid of four hanging points: branch, truck door, canopy pole, closet rod","Expands the use case beyond camping and reaches the van and travel buyer."],
+  ["7","Fabric macro — ripstop weave, double zipper, strap hardware","Justifies the price against a $25 cube set. Materials read as quality."],
+  ["Video","20s: pack → carry → clip → release → shelves deploy → pull one item out","The transformation is the product. Text cannot carry it."]
+];
+
+var MODULES = [
+  { n:"01", name:"Standard Company Logo", spec:"600 × 180 px",
+    brief:"<b>DZUKE wordmark on the granite ground.</b> Establishes brand registry credibility above the fold. No tagline — it competes with the header underneath." },
+  { n:"02", name:"Standard Image Header with Text", spec:"970 × 300 px · headline ≤150 · body ≤1000",
+    headline:"Packing cubes solve packing. Dzuke solves what happens after you arrive.",
+    copy:"Unzip the side and five compartments open at once, like shelves. Clip it to a tent, a branch, a truck door or a closet rod and everything you packed is off the ground and in reach — then compress it back to a 10 inch cylinder that slides into your pack.",
+    brief:"<b>Image:</b> the duffel hung in a tent at golden hour, shot slightly low so it reads tall like a dresser. Keep the right third clear for text. This is the thesis module — if a shopper reads one thing, it is this." },
+  { n:"03", name:"Standard Four Image & Text", spec:"4 images @ 220 × 220 px · headline ≤160 · each caption ≤200",
+    headline:"One strap system, four steps",
+    copy:"PACK IT FLAT — load the compartments like drawers and cinch the straps. | CARRY IT IN — 10 inches across, under a pound, drops into any pack. | HANG IT UP — clip to a branch, tent loop, tailgate or canopy pole. | STOP DIGGING — unzip the side and every layer is visible at once.",
+    brief:"<b>Four images:</b> flat-packed, sliding into the pack, mid-clip on a branch, hand retrieving a layer. Shoot them as one sequence in one location so they read as a process, not four stock photos." },
+  { n:"04", name:"Standard Comparison Chart", spec:"Up to 6 ASINs · 150 × 300 px per column",
+    copy:"Rows: Compartments · Capacity · Best for · Hangs from · Load rating · Weight · Price",
+    brief:"<b>All three duffels side by side.</b> This module does the job the website currently fails at — making the tier difference legible in five seconds — and it cross-sells within your own catalogue instead of losing the shopper to a competitor. Put the Original in the middle column; the middle column wins disproportionately." },
+  { n:"05", name:"Standard Three Images & Text", spec:"3 images @ 300 × 300 px · headline ≤160 · each caption ≤200",
+    headline:"Not just for the backcountry",
+    copy:"VAN & OVERLAND — vertical storage in a build where floor space is the scarcest thing you own. | HUNTING & FIRE CAMP — a week or a fourteen-day roll, with everything reachable at the end of a shift. | TRAVEL & LONG STAYS — thirteen weeks somewhere that isn't yours, without unpacking into someone else's drawers.",
+    brief:"<b>Three images:</b> hung inside a van build, hung in a wall tent or off a truck bed, hung on a hotel closet rod. This module is the whole adjacent-audience strategy from the revamp plan, compressed into one screen — and it is where non-campers realise the product is for them." },
+  { n:"06", name:"Standard Image & Light Text Overlay", spec:"970 × 600 px · text ≤350",
+    headline:"Built from a bad week in the High Uintas",
+    copy:"A few brothers packed for a week of fishing, several miles from the nearest dirt road. Finding anything meant digging through a stuffed pack, and by midweek everything they owned was on the floor of the tent. The fix was compartments that behave like shelves, and straps that hang the whole thing off the ground.",
+    brief:"<b>Image:</b> wide alpine shot, Uintas or close to it, tent small in frame. Founder story last, not first — it converts the shopper who is already persuaded, and it wastes the one who isn't." }
+];
+
+function bytes(s){ return new TextEncoder().encode(s).length; }
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+var cid = 0, STORE = {};
+
+function field(label, text, limit, why, unit) {
+  var id = "c" + (cid++);
+  STORE[id] = text;
+  var n = unit === "bytes" ? bytes(text) : text.length;
+  var over = n > limit;
+  return '<div class="field">' +
+    '<div class="fhead">' +
+      '<span class="fname">' + label + '</span>' +
+      '<span class="count' + (over ? " over" : "") + '">' + n + " / " + limit + " " + (unit || "chars") +
+        (over ? " — OVER" : "") + '</span>' +
+      '<button class="cp" type="button" data-copy="' + id + '">Copy</button>' +
+    '</div>' +
+    '<div class="fbody">' + esc(text) + '</div>' +
+    (why ? '<div class="why">' + why + '</div>' : '') +
+  '</div>';
+}
+
+document.getElementById("skus").innerHTML = SKUS.map(function (s) {
+  var h = '<div class="skuhead"><h3>' + s.name + '</h3>' +
+    '<span class="asin">' + s.sub + ' · ' + s.asin + '</span></div>';
+  h += field("Title", s.title, LIM.title, s.titleWhy);
+  h += field("Item Highlights", s.highlights, LIM.highlights, s.highlightsWhy);
+  s.bullets.forEach(function (b, i) {
+    h += field("Bullet " + (i + 1), b, LIM.bullet, i === s.bullets.length - 1 ? s.bulletsWhy : "");
+  });
+  h += field("Description", s.desc, LIM.desc, s.descWhy);
+  h += field("Backend search terms", s.terms, LIM.terms, s.termsWhy, "bytes");
+  return h;
+}).join("");
+
+document.getElementById("imgs").innerHTML = IMAGES.map(function (r) {
+  return "<tr><th scope='row'>" + r[0] + "</th><td><strong>" + r[1] + "</strong></td><td>" + r[2] + "</td></tr>";
+}).join("");
+
+document.getElementById("mods").innerHTML = MODULES.map(function (m) {
+  var h = '<div class="mod"><div class="modtop">' +
+    '<span class="modn">' + m.n + '</span><h4>' + m.name + '</h4>' +
+    '<span class="modspec">' + m.spec + '</span></div>';
+  if (m.headline) h += field("Headline", m.headline, 160);
+  if (m.copy) h += field("Body copy", m.copy, m.n === "02" ? 1000 : 600);
+  h += '<p class="brief">' + m.brief + '</p></div>';
+  return h;
+}).join("");
+
+var tT;
+function toast(m){
+  var el = document.getElementById("toast");
+  el.textContent = m; el.classList.add("on");
+  clearTimeout(tT); tT = setTimeout(function(){ el.classList.remove("on"); }, 1800);
+}
+
+document.addEventListener("click", function (e) {
+  var b = e.target.closest("[data-copy]");
+  if (!b) return;
+  var txt = STORE[b.getAttribute("data-copy")];
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(
+      function(){ toast("Copied"); },
+      function(){ toast("Copy blocked — select the text instead"); }
+    );
+  } else {
+    toast("Copy blocked — select the text instead");
+  }
+});
+</script>

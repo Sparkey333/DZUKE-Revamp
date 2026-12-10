@@ -1,0 +1,932 @@
+<title>DZUKE — Revamp Plan</title>
+<style>
+  :root {
+    --ground:   #E9EBE6;
+    --surface:  #F4F5F1;
+    --sunk:     #DFE2DB;
+    --ink:      #141C18;
+    --slate:    #59635C;
+    --faint:    #8B958D;
+    --rule:     #C9CEC5;
+    --spruce:   #23483A;
+    --spruce-i: #FFFFFF;
+    --blaze:    #B8410F;
+    --shadow:   rgba(20, 28, 24, 0.07);
+
+    --font-display: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --font-body: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+    --measure: 68ch;
+    --gutter: 7.5rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:   #101613;
+      --surface:  #18211C;
+      --sunk:     #0A0F0C;
+      --ink:      #E4E8E3;
+      --slate:    #9BA69E;
+      --faint:    #6E7A72;
+      --rule:     #2B3831;
+      --spruce:   #7FB79C;
+      --spruce-i: #0C130F;
+      --blaze:    #F0722F;
+      --shadow:   rgba(0, 0, 0, 0.4);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground:   #101613;
+    --surface:  #18211C;
+    --sunk:     #0A0F0C;
+    --ink:      #E4E8E3;
+    --slate:    #9BA69E;
+    --faint:    #6E7A72;
+    --rule:     #2B3831;
+    --spruce:   #7FB79C;
+    --spruce-i: #0C130F;
+    --blaze:    #F0722F;
+    --shadow:   rgba(0, 0, 0, 0.4);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.62;
+    margin: 0;
+    padding: 0 1.5rem 6rem;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 60rem;
+    margin: 0 auto;
+  }
+
+  /* ---------- masthead ---------- */
+
+  .masthead {
+    padding: 4.5rem 0 2rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--slate);
+    margin: 0 0 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .eyebrow span::before {
+    content: "▚ ";
+    color: var(--blaze);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.75rem, 9vw, 5.5rem);
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    margin: 0 0 1.25rem;
+  }
+
+  h1 em {
+    font-style: normal;
+    color: var(--blaze);
+  }
+
+  .deck {
+    font-size: 1.2rem;
+    line-height: 1.5;
+    color: var(--slate);
+    max-width: 46ch;
+    margin: 0;
+  }
+
+  /* ---------- field data strip ---------- */
+
+  .fielddata {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border-bottom: 1px solid var(--rule);
+    margin: 0 0 4rem;
+  }
+
+  .fielddata div {
+    background: var(--ground);
+    padding: 1.1rem 1rem 1.2rem;
+  }
+
+  .fielddata dt {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin: 0 0 0.4rem;
+  }
+
+  .fielddata dd {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    margin: 0;
+    line-height: 1.1;
+  }
+
+  .fielddata dd small {
+    display: block;
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 0.8rem;
+    letter-spacing: 0;
+    color: var(--slate);
+    margin-top: 0.25rem;
+  }
+
+  /* ---------- sections ---------- */
+
+  .sec {
+    display: grid;
+    grid-template-columns: var(--gutter) minmax(0, 1fr);
+    gap: 0 2.5rem;
+    padding-top: 3.5rem;
+    margin-top: 3.5rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .sec:first-of-type { border-top: 0; margin-top: 0; }
+
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--blaze);
+    padding-top: 0.5rem;
+  }
+
+  .tag b {
+    display: block;
+    color: var(--faint);
+    font-weight: 400;
+    margin-top: 0.35rem;
+    letter-spacing: 0.06em;
+  }
+
+  .body { min-width: 0; }
+
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.65rem, 4vw, 2.35rem);
+    line-height: 1.05;
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+    margin: 0 0 1.25rem;
+  }
+
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+    margin: 2.25rem 0 0.6rem;
+  }
+
+  p { max-width: var(--measure); margin: 0 0 1.05rem; }
+  p:last-child { margin-bottom: 0; }
+
+  .lede {
+    font-size: 1.18rem;
+    line-height: 1.55;
+    color: var(--slate);
+  }
+
+  a { color: var(--blaze); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--blaze);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  strong { font-weight: 700; }
+
+  ul, ol { max-width: var(--measure); padding-left: 1.15rem; margin: 0 0 1.05rem; }
+  li { margin-bottom: 0.5rem; }
+  li:last-child { margin-bottom: 0; }
+  ul li::marker { color: var(--blaze); }
+  ol li::marker { font-family: var(--font-mono); font-size: 0.85em; color: var(--faint); }
+
+  /* ---------- pull quote ---------- */
+
+  .thesis {
+    border-left: 3px solid var(--blaze);
+    padding: 0.4rem 0 0.4rem 1.4rem;
+    margin: 1.75rem 0;
+    max-width: var(--measure);
+  }
+
+  .thesis p {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.2rem, 2.6vw, 1.55rem);
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+
+  /* ---------- numbered findings ---------- */
+
+  .findings {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    max-width: var(--measure);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .findings li { margin: 0; }
+
+  .findings .n {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: var(--spruce-i);
+    background: var(--spruce);
+    padding: 0.2rem 0.45rem;
+    border-radius: 2px;
+    margin-right: 0.6rem;
+    vertical-align: 0.1em;
+  }
+
+  .findings .t {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .findings p { margin: 0.5rem 0 0; }
+
+  /* ---------- play cards ---------- */
+
+  .plays {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    margin-top: 1.75rem;
+  }
+
+  .play {
+    background: var(--surface);
+    padding: 1.5rem 1.5rem 1.6rem;
+  }
+
+  .play h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.06rem;
+    letter-spacing: -0.008em;
+    text-wrap: balance;
+    margin: 0 0 0.6rem;
+  }
+
+  .play p, .play ul { max-width: 62ch; }
+  .play p:first-of-type { margin-top: 0; }
+
+  .spec {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1.1rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .spec span {
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 0.24rem 0.5rem;
+    color: var(--slate);
+    background: var(--ground);
+  }
+
+  .spec span b { color: var(--ink); font-weight: 700; }
+  .spec .hot { border-color: var(--blaze); }
+  .spec .hot b { color: var(--blaze); }
+
+  /* ---------- fork options ---------- */
+
+  .fork {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    margin: 1.75rem 0 0;
+  }
+
+  .fork > div { background: var(--surface); padding: 1.4rem; }
+  .fork .pick { background: var(--spruce); color: var(--spruce-i); }
+  .fork .pick .k, .fork .pick p { color: var(--spruce-i); }
+  .fork .pick .k { opacity: 0.75; }
+
+  .fork .k {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--faint);
+    display: block;
+    margin-bottom: 0.55rem;
+  }
+
+  .fork h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.02rem;
+    letter-spacing: -0.008em;
+    margin: 0 0 0.5rem;
+  }
+
+  .fork p { font-size: 0.94rem; line-height: 1.5; margin: 0; color: var(--slate); }
+
+  /* ---------- table ---------- */
+
+  .tablewrap { overflow-x: auto; margin: 1.75rem 0 0; border: 1px solid var(--rule); }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 34rem;
+    background: var(--surface);
+    font-size: 0.94rem;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  thead th {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--faint);
+    font-weight: 400;
+    background: var(--sunk);
+  }
+
+  tbody th { font-family: var(--font-display); font-weight: 700; font-size: 0.97rem; }
+  tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .was { color: var(--faint); text-decoration: line-through; }
+  .now { color: var(--blaze); font-weight: 700; }
+
+  /* ---------- roadmap ---------- */
+
+  .phase {
+    border-left: 2px solid var(--rule);
+    padding: 0 0 0 1.5rem;
+    margin: 1.75rem 0 0;
+    position: relative;
+    max-width: var(--measure);
+  }
+
+  .phase::before {
+    content: "";
+    position: absolute;
+    left: -6px;
+    top: 0.45rem;
+    width: 10px;
+    height: 10px;
+    background: var(--blaze);
+    border-radius: 50%;
+  }
+
+  .phase .when {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--blaze);
+  }
+
+  .phase h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
+    margin: 0.3rem 0 0.7rem;
+  }
+
+  .phase .cost {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--slate);
+    margin-top: 0.85rem;
+    letter-spacing: 0.04em;
+  }
+
+  /* ---------- questions ---------- */
+
+  .qs {
+    counter-reset: q;
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    max-width: var(--measure);
+    border-top: 1px solid var(--rule);
+  }
+
+  .qs li {
+    counter-increment: q;
+    border-bottom: 1px solid var(--rule);
+    padding: 0.85rem 0 0.85rem 2.6rem;
+    position: relative;
+    margin: 0;
+  }
+
+  .qs li::before {
+    content: "Q" counter(q, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 0.95rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: var(--faint);
+  }
+
+  /* ---------- footer ---------- */
+
+  .foot {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    color: var(--faint);
+    line-height: 1.8;
+  }
+
+  .foot a { color: var(--slate); }
+
+  @media (max-width: 46rem) {
+    :root { --gutter: 0; }
+    .sec { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .tag { padding: 0 0 0.9rem; }
+    .tag b { display: inline; margin: 0 0 0 0.6rem; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">
+      <span>Strategy memo</span>
+      <span>Prepared 11 Aug 2026</span>
+      <span>Dzuke Adventure LLC</span>
+    </p>
+    <h1>Stop selling<br>packing cubes.<br><em>Start selling<br>furniture.</em></h1>
+    <p class="deck">A revamp plan for DZUKE — eight years after the Kickstarter, with the best product in a category nobody has named yet.</p>
+  </header>
+
+  <dl class="fielddata">
+    <div><dt>Kickstarter '18</dt><dd>$9,956<small>199% of a $5k goal</small></dd></div>
+    <div><dt>Backers</dt><dd>177<small>≈$56 avg pledge</small></dd></div>
+    <div><dt>Dormant since</dt><dd>Apr 2018<small>8 years of drift</small></dd></div>
+    <div><dt>SKU range</dt><dd>$34–55<small>Mini / Original / Deluxe</small></dd></div>
+    <div><dt>Category size</dt><dd>$1.3B<small>Growing ~7–8% CAGR</small></dd></div>
+  </dl>
+
+  <!-- 00 -->
+  <section class="sec">
+    <p class="tag">00<b>Diagnosis</b></p>
+    <div class="body">
+      <h2>What's actually broken</h2>
+      <p class="lede">The product isn't the problem. Every signal says the thing works — 199% funded, 5.0 stars on Amazon, a patent-pending mechanism no competitor has. The problem is that it's been sold into the wrong fight, in the wrong words, for eight years.</p>
+
+      <ol class="findings">
+        <li>
+          <span class="n">01</span><span class="t">Wrong category, wrong price anchor.</span>
+          <p>The site calls it a "travel organizer." That word drops you onto a search results page next to Bagail and Veken eight-piece sets at $25–30. Shoppers think they're comparing like for like. They aren't — a packing cube organizes a suitcase, the Dzuke Duffel <em>replaces a dresser</em> — but you lose the comparison anyway, because the frame was set by your own product title.</p>
+        </li>
+        <li>
+          <span class="n">02</span><span class="t">The hero feature is buried in a spec bullet.</span>
+          <p>The hanging shelf system is the only genuinely defensible thing you own. It's listed after fabric weight. It should be the entire first impression.</p>
+        </li>
+        <li>
+          <span class="n">03</span><span class="t">The SKU ladder doesn't make sense.</span>
+          <p>Original ($44.99) and Deluxe ($54.99) both advertise five compartments. A shopper cannot tell what the extra $10 buys, so they either buy down or don't buy. Ambiguity in a price ladder always costs you the upsell.</p>
+        </li>
+        <li>
+          <span class="n">04</span><span class="t">Zombie assets are splitting the brand.</span>
+          <p>The old Wix site (<code>dzukellc17.wixsite.com</code>) is still live and indexed alongside dzuke.com — and there are two Facebook pages, <code>/dzukeadventure</code> and <code>/DzukeOutdoor</code>. Search authority is divided three ways and anyone who lands on the wrong one sees an abandoned company.</p>
+        </li>
+        <li>
+          <span class="n">05</span><span class="t">You're being liquidated at 54% off on Sierra — and it sets your price.</span>
+          <p>The Deluxe is listed on <strong>sierra.com at $24.99, marked closeout</strong>, against its $54.99 list. Sierra is TJX's off-price outlet, so a shopper who checks a second tab finds your own product at less than half price on a retailer they trust more than your storefront. This is the hard blocker on Play 04: <em>you cannot raise DTC prices while your own inventory is clearing at $25 on a major site.</em> Deal with the off-price channel first — sell through it, buy it back, or run the new pricing on a SKU that never went to closeout — or the repricing simply won't hold.</p>
+        </li>
+        <li>
+          <span class="n">06</span><span class="t">Proof exists and is doing no work.</span>
+          <p>A 199%-funded campaign and perfect Amazon ratings are trust assets. Neither appears anywhere a prospective buyer would see it.</p>
+        </li>
+        <li>
+          <span class="n">07</span><span class="t">The warmest audience you'll ever have has gone cold.</span>
+          <p>177 people paid money for this before it existed. That list has not been spoken to in years, and it is the cheapest revenue in this entire document.</p>
+        </li>
+        <li>
+          <span class="n">08</span><span class="t">The published specs contradict each other.</span>
+          <p>The site lists the Original at 0.5 lb; the Kickstarter said "just under 1 lb." The Mini is described as three compartments but carries what looks like the Original's spec block — 45 L, 10" × 35", 7" spacing — which cannot be right for a shorter bag. Small thing, but it's the detail a careful buyer checks before spending $55, and it reads as a company not minding its own store.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section class="sec">
+    <p class="tag">01<b>The fork</b></p>
+    <div class="body">
+      <h2>Decide which business you're running</h2>
+      <p>Everything downstream depends on this, and it's the one call I can't make for you. Three honest options:</p>
+
+      <div class="fork">
+        <div>
+          <span class="k">Option A</span>
+          <h4>Rebuild the brand</h4>
+          <p>Highest ceiling. Needs capital, twelve months, and someone effectively full-time. Real risk of spending $30k to learn what $3k would have told you.</p>
+        </div>
+        <div class="pick">
+          <span class="k">Option B — start here</span>
+          <h4>Lean cash machine</h4>
+          <p>Amazon-first, two or three SKUs, no brand-building. Run on listing quality, reviews, and modest ad spend. ~10 hrs/week. Modest but real, and every fix it needs is also a prerequisite for Option A.</p>
+        </div>
+        <div>
+          <span class="k">Option C</span>
+          <h4>Harvest the IP</h4>
+          <p>License or sell the hanging/compression mechanism to an incumbent outdoor brand. Fastest path to a number, lowest ceiling, and you stop being in business.</p>
+        </div>
+      </div>
+
+      <h3>My recommendation</h3>
+      <p>Run Option B's fundamentals now — they're cheap, they're mostly free, and none of them are wasted if you later commit to A. Set a decision date at <strong>90 days</strong> and choose A or C with real data instead of a guess. Option C is worth a phone call regardless; a licensing conversation costs you nothing and tells you what the patent is actually worth.</p>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section class="sec">
+    <p class="tag">02<b>Positioning</b></p>
+    <div class="body">
+      <h2>The category reframe</h2>
+      <p>This is the single highest-leverage change in the document, and it costs nothing but copywriting.</p>
+
+      <div class="thesis">
+        <p>Packing cubes solve <em>packing</em>. DZUKE solves <em>living out of a bag</em>. Nobody owns that sentence yet.</p>
+      </div>
+
+      <p>Stop selling a travel organizer. Start selling <strong>the camp dresser</strong> — the answer to "where does all my stuff go once I actually get there?" That's the problem in your own founding story: the brothers in the Uintas had no place to put anything but the tent floor. You already know the pain. Sell that instead of the fabric.</p>
+
+      <h3>What the reframe unlocks</h3>
+      <ul>
+        <li><strong>It escapes the $25 anchor.</strong> Nobody price-checks a piece of furniture against a zip pouch.</li>
+        <li><strong>It makes hanging the hero.</strong> The feature becomes the product, not a footnote.</li>
+        <li><strong>It opens buyers who never search "packing cubes."</strong> Van lifers, overlanders, western hunters, wildland fire crews, travel nurses, missionaries, sailors, moto-ADV riders. Same problem, seven different vocabularies, zero competition for the phrase.</li>
+      </ul>
+
+      <h3>Line directions</h3>
+      <p><strong>"Stop digging."</strong> — my pick. It's the actual customer pain, it's two words, and it's straight out of your own origin story. Alternates: <em>"Your closet, wherever you land."</em> · <em>"Unzip. Hang. Done."</em> · <em>"A dresser that fits in your pack."</em></p>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="sec">
+    <p class="tag">03<b>Product</b></p>
+    <div class="body">
+      <h2>Fix the ladder, then extend it</h2>
+
+      <div class="plays">
+        <div class="play">
+          <h4>Make Original vs. Deluxe legible</h4>
+          <p>Give Deluxe genuinely different specs — a waterproof base panel, a dedicated boot/shoe compartment, heavier YKK zips, internal mesh pockets, rail-mount loops — and put a comparison table on the page. If you can't articulate the $10 in one line, the tier shouldn't exist.</p>
+          <div class="spec"><span>Effort <b>Low</b></span><span>Cost <b>$</b></span><span class="hot">Horizon <b>2 wks</b></span></div>
+        </div>
+        <div class="play">
+          <h4>Rename by job, not by size</h4>
+          <p>"Mini / Original / Deluxe" describes your SKU list. "Weekender / Trail / Basecamp" describes the customer's trip. The second one sells itself and makes the ladder self-explanatory.</p>
+          <div class="spec"><span>Effort <b>Low</b></span><span>Cost <b>$</b></span><span class="hot">Horizon <b>2 wks</b></span></div>
+        </div>
+        <div class="play">
+          <h4>Blaze / camo colorway — cheapest new SKU you'll ever launch</h4>
+          <p>Near-zero design cost on an existing pattern, and it opens the western hunting market wholesale. A hunter packing a spike camp does not blink at $59. Utah roots make this a credible, native move rather than a stretch.</p>
+          <div class="spec"><span>Effort <b>Low</b></span><span>Cost <b>$$</b></span><span class="hot">Horizon <b>3 mo</b></span></div>
+        </div>
+        <div class="play">
+          <h4>The Van Kit — highest-AOV item in the catalog</h4>
+          <p>Two units plus a wall strap/rail kit, sold as a system for ~$149. Van and overland builds have a genuine, unsolved hanging-storage problem and an audience that spends freely on solving it. This is the SKU I'd build next.</p>
+          <div class="spec"><span>Effort <b>Med</b></span><span>Cost <b>$$$</b></span><span>Horizon <b>6–9 mo</b></span></div>
+        </div>
+        <div class="play">
+          <h4>Further out: XL Basecamp, dry version, camp/kid version</h4>
+          <p>A 70L+ car-camping size; a welded-seam dry version for rafting and sailing; a cheaper bunk-hangable version built specifically to be sold to summer camps in bulk (see Play 08).</p>
+          <div class="spec"><span>Effort <b>High</b></span><span>Cost <b>$$$</b></span><span>Horizon <b>9–12 mo</b></span></div>
+        </div>
+        <div class="play">
+          <h4>Accessories, because margin lives there</h4>
+          <p>Hanging strap extensions, locking carabiner two-packs, a dirty-laundry pouch, replacement straps, a boot cube. Cheap to source, high margin, and each one lifts average order value without new tooling.</p>
+          <div class="spec"><span>Effort <b>Low</b></span><span>Cost <b>$$</b></span><span class="hot">Horizon <b>3 mo</b></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="sec">
+    <p class="tag">04<b>Pricing</b></p>
+    <div class="body">
+      <h2>Price up, not down</h2>
+      <p>The instinct when sales are slow is to discount. Do not. You cannot win a cost fight against commodity packing cubes and you'd only confirm the wrong category. The reframe in Play 02 is what earns the higher price — do them together or neither works.</p>
+
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th scope="col">SKU</th><th scope="col">Today</th><th scope="col">Proposed</th><th scope="col">Rationale</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Weekender <span class="num">(Mini)</span></th><td class="num was">$34.99</td><td class="num now">$39</td><td>Entry / add-on, protects the ladder floor</td></tr>
+            <tr><th scope="row">Trail <span class="num">(Original)</span></th><td class="num was">$44.99</td><td class="num now">$59</td><td>The hero SKU; anchor the range here</td></tr>
+            <tr><th scope="row">Basecamp <span class="num">(Deluxe)</span></th><td class="num was">$54.99</td><td class="num now">$79</td><td>Only with the real spec upgrades in Play 03</td></tr>
+            <tr><th scope="row">Van Kit <span class="num">(new)</span></th><td class="num">—</td><td class="num now">$149</td><td>System pricing; the AOV driver</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Three rules</h3>
+      <ul>
+        <li><strong>Bundles, not discounts.</strong> Kickstarter AOV was ~$56. Target $95–110 through kits and accessories. A bundle raises value; a coupon lowers price. Only one of those survives contact with your margins.</li>
+        <li><strong>Free shipping at $75.</strong> Sits just above one Trail, which forces the second item into the cart.</li>
+        <li><strong>Never run sitewide percent-off.</strong> It trains people to wait and it re-anchors you to the commodity tier you just escaped. Use gift-with-purchase instead.</li>
+      </ul>
+
+      <p><strong>Two prerequisites, both hard.</strong> First, clear the Sierra closeout (Finding 05) — a $24.99 listing on TJX's off-price site is the real price of your product until it's gone, whatever dzuke.com says. Second, none of this is real until you know landed cost per unit: if gross margin isn't <strong>≥60%</strong> at the proposed prices, paid acquisition never pencils out and Option B is the only viable path. See Q02.</p>
+
+      <h3>While you're in the pricing file</h3>
+      <p>The <strong>3D-printed carabiner at $1.99</strong> is the fourth SKU and it's mispriced in a way that costs you twice: it's too cheap to carry its own pick-and-pack, and it's the natural attach item that should be pulling orders over the free-shipping line. Move it to $3–4 and sell it in two-packs. Accessories are where the AOV target in this section actually gets hit.</p>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="sec">
+    <p class="tag">05<b>Channels</b></p>
+    <div class="body">
+      <h2>Where the next dollar comes from</h2>
+
+      <div class="plays">
+        <div class="play">
+          <h4>Amazon is the biggest immediate lever — fix it first</h4>
+          <p>This is where "tent organizer," "camp storage," and "hanging gear bag" demand actually lives, and you already have five-star history to build on. In order: re-categorize out of Packing Organizers into camping storage, make the transformation the main image, add a 20-second demo as image three, build out A+ content, then turn on Sponsored Products against long-tail terms. Use Vine for review velocity on any new SKU.</p>
+          <p>Every field is written and waiting: <a href="amazon-listing-rewrite.html">the Amazon listing rewrite</a> — titles, the new Item Highlights field, bullets, descriptions and backend search terms for all three duffels, plus the image stack and a six-module A+ build. Note two things it corrects in this section: Amazon hard-capped titles at 75 characters in July, and re-categorizing resets a listing's rank history, so the Mini should be the test rather than the Original.</p>
+          <div class="spec"><span>Effort <b>Med</b></span><span>Cost <b>$</b></span><span class="hot">Horizon <b>30 days</b></span></div>
+        </div>
+        <div class="play">
+          <h4>DTC is the margin and brand channel — not the volume one</h4>
+          <p>dzuke.com won't out-sell Amazon in year one and shouldn't be asked to. Its job is bundles, story, email capture, and owning the customer relationship. Judge it on AOV and repeat rate, not raw units.</p>
+          <div class="spec"><span>Effort <b>Med</b></span><span>Cost <b>$$</b></span><span>Horizon <b>90 days</b></span></div>
+        </div>
+        <div class="play">
+          <h4>Wholesale — skip REI, start small</h4>
+          <p>Big-box outdoor has long cycles and brutal terms for a single-product brand. Start with independent outdoor shops, western hunting retailers, and van/overland outfitters. List on Faire for passive discovery so buyers find you instead of the reverse.</p>
+          <div class="spec"><span>Effort <b>Med</b></span><span>Cost <b>$$</b></span><span>Horizon <b>6 mo</b></span></div>
+        </div>
+        <div class="play">
+          <h4>Cheap incremental listings</h4>
+          <p>Walmart Marketplace and eBay. Low effort, low ceiling, but they're close to free money once product photography and copy already exist.</p>
+          <div class="spec"><span>Effort <b>Low</b></span><span>Cost <b>$</b></span><span>Horizon <b>90 days</b></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section class="sec">
+    <p class="tag">06<b>Demand</b></p>
+    <div class="body">
+      <h2>Marketing a product that demos itself</h2>
+
+      <div class="thesis">
+        <p>A compressed cylinder becomes five hanging shelves in seven seconds. That's not a feature — that's a video with a built-in payoff, and it's the cheapest asset you own.</p>
+      </div>
+
+      <div class="plays">
+        <div class="play">
+          <h4>Shoot the transformation. Fifty times.</h4>
+          <p>Unzip → hang → shelves. Phone footage is fine and arguably better. Cut it for Reels, TikTok, and Shorts; vary the setting (tent, van, dorm, hotel closet, fire camp) so one clip can chase several audiences. This is the highest return-per-dollar activity available to you and it should happen this month.</p>
+          <div class="spec"><span>Effort <b>Low</b></span><span>Cost <b>$</b></span><span class="hot">Horizon <b>30 days</b></span></div>
+        </div>
+        <div class="play">
+          <h4>Seed creators before you buy a single ad</h4>
+          <p>Send units to van lifers, overlanders, western hunters, thru-hikers, and travel nurses. Product plus $100–300 beats a cold ad budget at this stage, and it produces the UGC library you'll later run <em>as</em> ads. Target 15–25 in the first wave.</p>
+          <div class="spec"><span>Effort <b>Med</b></span><span>Cost <b>$$</b></span><span class="hot">Horizon <b>60 days</b></span></div>
+        </div>
+        <div class="play">
+          <h4>Wake up the 177</h4>
+          <p>"You backed us in 2018. Here's what we built." Backer win-back campaigns get open rates that paid traffic can't approach, and these people already believe in the product. Bundle it with a founder's-note tone, not a promo blast.</p>
+          <div class="spec"><span>Effort <b>Low</b></span><span>Cost <b>$</b></span><span class="hot">Horizon <b>30 days</b></span></div>
+        </div>
+        <div class="play">
+          <h4>Write to the job, not the product</h4>
+          <p>"How to organize gear in a tent." "Van hanging storage ideas." "What to pack for a 13-week travel nurse assignment." "Spike camp gear list." These rank because almost nobody is writing them well, and each one recruits a different audience into the same product.</p>
+          <div class="spec"><span>Effort <b>Med</b></span><span>Cost <b>$</b></span><span>Horizon <b>6 mo</b></span></div>
+        </div>
+        <div class="play">
+          <h4>Show up in the communities — honestly</h4>
+          <p>r/vandwellers, r/overlanding, r/onebag, r/CampingGear, r/Ultralight, and the western hunting forums. These groups punish marketing and reward founders who participate as people. Disclose who you are, answer questions, don't drop links. Pinterest is a separate, underrated bet — it over-indexes hard on packing and organization content.</p>
+          <div class="spec"><span>Effort <b>Med</b></span><span>Cost <b>$</b></span><span>Horizon <b>ongoing</b></span></div>
+        </div>
+        <div class="play">
+          <h4>Paid, but only after the creative is proven</h4>
+          <p>Retargeting first — it's nearly always profitable and it's a small budget. Only move to cold prospecting once a specific transformation video has already earned organic traction. Let the algorithm confirm what the audience told you for free.</p>
+          <div class="spec"><span>Effort <b>Med</b></span><span>Cost <b>$$$</b></span><span>Horizon <b>6 mo</b></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section class="sec">
+    <p class="tag">07<b>Conversion</b></p>
+    <div class="body">
+      <h2>Site fixes, in priority order</h2>
+      <p>There's a working prototype of all of this — the reframed storefront, the four products with their real specs, the comparison table, the use-case module, the cart with the $75 threshold, and an interactive version of the transformation demo. Open it alongside this list: <a href="../site/index.html">the revamped storefront</a>.</p>
+      <ol>
+        <li><strong>Kill the Wix site.</strong> 301 everything to dzuke.com. This is a 30-minute job that's been costing you for years.</li>
+        <li><strong>Hero = the transformation video</strong>, autoplaying and muted, above the fold. Not a stock lifestyle photo. The product's entire argument is visual; lead with it.</li>
+        <li><strong>Add a "who it's for" module</strong> with the seven use cases, so visitors self-identify instead of guessing whether it fits their trip.</li>
+        <li><strong>Comparison table</strong> so the ladder resolves in five seconds.</li>
+        <li><strong>Import the Amazon reviews</strong> and add a UGC gallery. Your best proof is currently sitting on someone else's website.</li>
+        <li><strong>Bundle builder / frequently-bought-together</strong> to execute the AOV target from Play 04.</li>
+        <li><strong>Abandoned cart and post-purchase email flows.</strong> Table stakes, and almost certainly missing. This is found money.</li>
+        <li><strong>Mobile sticky add-to-cart</strong> and a look at page load. Most of this traffic is on a phone.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 08 -->
+  <section class="sec">
+    <p class="tag">08<b>Sleeper</b></p>
+    <div class="body">
+      <h2>B2B and bulk — where I'd look hardest</h2>
+      <p class="lede">High ticket, repeatable, and essentially uncontested. One purchase order here is worth a month of DTC, and none of these buyers are shopping the packing-cube aisle.</p>
+
+      <div class="plays">
+        <div class="play">
+          <h4>Summer camps and scout councils</h4>
+          <p>Camps publish required packing lists. <em>Getting onto a packing list is recurring, defensible revenue</em> — the same order comes back every season, and parents buy what the list says. Sell at bulk pricing, optionally logo-branded. This is the strongest single idea in the document after the reframe.</p>
+          <div class="spec"><span>Effort <b>Med</b></span><span>Cost <b>$</b></span><span class="hot">Horizon <b>seasonal</b></span></div>
+        </div>
+        <div class="play">
+          <h4>Missionary outfitters</h4>
+          <p>Utah roots make this natural and native. Missionaries live out of a bag for 18–24 months, work from a standardized packing list, and a parent is paying. Dedicated missionary outfitting retailers already exist as a distribution channel — you'd be selling to an established buyer, not building a market.</p>
+          <div class="spec"><span>Effort <b>Low</b></span><span>Cost <b>$</b></span><span class="hot">Horizon <b>90 days</b></span></div>
+        </div>
+        <div class="play">
+          <h4>Wildland fire crews and deployment kits</h4>
+          <p>Fire crews live out of a red bag for 14-day rolls; deployed service members live out of a locker. Both are exactly your use case, both buy in volume, and both have procurement budgets rather than consumer price sensitivity.</p>
+          <div class="spec"><span>Effort <b>High</b></span><span>Cost <b>$$</b></span><span>Horizon <b>9–12 mo</b></span></div>
+        </div>
+        <div class="play">
+          <h4>Travel nurse agencies and corporate gifting</h4>
+          <p>Staffing firms send welcome kits to nurses about to spend 13 weeks living out of a suitcase. Co-branded conference swag is the same motion: high margin, one PO, one shipment.</p>
+          <div class="spec"><span>Effort <b>Med</b></span><span>Cost <b>$</b></span><span>Horizon <b>6 mo</b></span></div>
+        </div>
+        <div class="play">
+          <h4>Licensing the mechanism</h4>
+          <p>If operating a brand isn't what you want, the patent-pending hanging/compression system has standalone value to an incumbent. Worth one exploratory conversation regardless of which fork you choose — it prices the asset.</p>
+          <div class="spec"><span>Effort <b>Low</b></span><span>Cost <b>$</b></span><span>Horizon <b>exploratory</b></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 -->
+  <section class="sec">
+    <p class="tag">09<b>Relaunch</b></p>
+    <div class="body">
+      <h2>A second crowdfunding round — but only for a new product</h2>
+      <p>You have something most brands starting a campaign don't: a funded track record, a 177-person backer list, and proof the concept converts. That's a warm start, and crowdfunding platforms reward day-one momentum disproportionately.</p>
+      <p>Three conditions on doing it:</p>
+      <ul>
+        <li><strong>New SKU only.</strong> The Van Kit or the XL Basecamp. Re-running the original campaign signals a company that hasn't moved in eight years.</li>
+        <li><strong>Build the waitlist first.</strong> Campaigns are won before they launch. Spend 60 days collecting emails, then open to a crowd that's already waiting.</li>
+        <li><strong>Treat it as validation and tooling capital</strong>, not as your revenue plan. It de-risks a manufacturing run; it doesn't build a business.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="sec">
+    <p class="tag">10<b>Roadmap</b></p>
+    <div class="body">
+      <h2>Sequenced by cost, not ambition</h2>
+
+      <div class="phase">
+        <span class="when">Days 0–30</span>
+        <h4>Free fixes — do these regardless of the fork</h4>
+        <ul>
+          <li>Kill and redirect the Wix site; merge the two Facebook pages</li>
+          <li>Find out how much closeout stock Sierra still holds and when it clears</li>
+          <li>Fix the contradictory published specs (weight, and the Mini's spec block)</li>
+          <li>Shoot the transformation video; cut ten short-form versions</li>
+          <li>Amazon: re-categorize, new main image, demo video, A+ content</li>
+          <li>Resolve the Original/Deluxe collision; publish a comparison table</li>
+          <li>Win-back email to the 177 backers and every customer since</li>
+          <li>Assemble landed cost, margin, and remaining inventory numbers</li>
+        </ul>
+        <p class="cost">Budget: under $1,000</p>
+      </div>
+
+      <div class="phase">
+        <span class="when">Days 30–90</span>
+        <h4>Reframe and monetize</h4>
+        <ul>
+          <li>Rewrite the site around the camp-dresser positioning; add the use-case module</li>
+          <li>Reprice, launch bundles, set free shipping at $75</li>
+          <li>Seed 15–25 creators across van / hunting / nursing / thru-hiking</li>
+          <li>Turn on abandoned-cart and post-purchase flows</li>
+          <li>Amazon Sponsored Products at a small, measured budget</li>
+          <li>First ten B2B conversations: camps, missionary outfitters, fire crews</li>
+          <li><strong>Decision point:</strong> commit to Option A or C</li>
+        </ul>
+        <p class="cost">Budget: $5,000–10,000</p>
+      </div>
+
+      <div class="phase">
+        <span class="when">Days 90–365</span>
+        <h4>Only with capital and a committed operator</h4>
+        <ul>
+          <li>Blaze/camo colorway — cheapest new SKU, opens hunting</li>
+          <li>Van Kit and XL Basecamp development</li>
+          <li>Crowdfunding relaunch on the new SKU</li>
+          <li>Wholesale via Faire and independent shops</li>
+          <li>Paid prospecting, once creative has proven itself organically</li>
+        </ul>
+        <p class="cost">Budget: $25,000+</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section class="sec">
+    <p class="tag">11<b>Open</b></p>
+    <div class="body">
+      <h2>What I'd need to sharpen this</h2>
+      <p>Everything above is built from public information — the site, the Amazon listings, the Kickstarter record. These answers would let me replace judgment calls with math:</p>
+      <ol class="qs">
+        <li>Current revenue and units per month, split by channel.</li>
+        <li>Landed cost per unit, and how much inventory is still on hand.</li>
+        <li>Is the patent granted or still pending — and how broad are the claims?</li>
+        <li>Who manufactures it, at what MOQ and lead time, in which country? Tariff exposure matters a great deal to the pricing in Play 04.</li>
+        <li>Who is actually working on this, and how many hours a week?</li>
+        <li>Is there capital to deploy, and how much are you willing to risk?</li>
+        <li>Do you still have the backer list and the customer email file?</li>
+        <li>How did the Deluxe end up on Sierra at closeout — a liquidation you ran, or a distributor? How much is left, and are you contractually able to stop it?</li>
+      </ol>
+      <p style="margin-top:1.5rem">Give me Q01, Q02 and Q06 and I can turn the roadmap into a plan with actual unit economics attached — including whether paid acquisition is viable at all, which is the hinge the whole Option A case swings on.</p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    Sources — <a href="https://www.kickstarter.com/projects/dzuke/the-dzuke-duffel">Kickstarter: The Dzuke Duffel</a> · <a href="https://dzuke.com/">dzuke.com</a> · <a href="https://dzuke.com/collections/all">Products</a> · <a href="https://dzuke.com/pages/our-history">Our Story</a> · <a href="https://dzuke.com/pages/faqs">FAQs</a> · <a href="https://www.amazon.com/Dzuke-Outdoor-Travel-Organizer/dp/B086R6W5LN">Amazon listing</a> · <a href="https://www.sierra.com/dzuke-deluxe-packing-duffel-bag-grey~p~4gauf/">Sierra closeout listing</a> · <a href="https://www.backerkit.com/projects/dzuke/the-dzuke-duffel">BackerTracker</a><br>
+    Campaign figures: $9,956 pledged by 177 backers against a $5,000 goal, 20 Mar – 23 Apr 2018. Catalogue as published: Original $44.99, Deluxe $54.99, Mini $34.99, 3D-printed carabiner $1.99. Category sizing per published packing-cube market forecasts, $0.8–1.3B with a 6.8–8.2% CAGR. Compiled from public pages; dzuke.com and Kickstarter could not be fetched directly from this environment, so page content came via search indexes and should be spot-checked against the live site.
+  </footer>
+
+</div>
