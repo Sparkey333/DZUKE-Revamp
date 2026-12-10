@@ -7,6 +7,10 @@ Revamp of a partner company, Dzuke Adventure — outdoor/travel gear organizatio
 - [`strategy/dzuke-revamp-plan.html`](strategy/dzuke-revamp-plan.html) — full revamp strategy:
   diagnosis, category repositioning, SKU and pricing changes, channel plays, B2B openings,
   and a cost-sequenced roadmap.
+- [`strategy/amazon-listing-rewrite.html`](strategy/amazon-listing-rewrite.html) — copy-ready
+  Amazon listings for all three duffels: titles, Item Highlights, bullets, descriptions and
+  backend search terms, each live-counted against Amazon's current limits, plus the image
+  stack and a six-module A+ Content build.
 - [`site/index.html`](site/index.html) — working prototype of the revamped storefront, at
   feature parity with dzuke.com: all four products with their real published specs, product
   pages, comparison table, use-case module, story, FAQ, and a persistent cart with the
